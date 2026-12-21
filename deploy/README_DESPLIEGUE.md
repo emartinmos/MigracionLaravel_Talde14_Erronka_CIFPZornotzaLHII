@@ -52,12 +52,15 @@ sudo ./deploy/instalar-servidor.sh \
 - **Dependencias:** Docker + Compose (modo Docker) o Nginx + PHP 8.3-FPM + todas las extensiones + Composer 2 + MariaDB (modo LEMP).
 - **Seguridad y RGPD:**
   - Genera contraseñas aleatorias fuertes para MariaDB y **reemplaza las contraseñas semilla (`1234`)** de `admin`, `langile1` e `ikusle1`. Guarda el resumen con permisos `600` en `/root/galdutakoak-credenciales.txt`.
-  - Activa `APP_ENV=production`, `APP_DEBUG=false`, `SESSION_SECURE_COOKIE=true` y `TRUSTED_PROXIES=*`.
+  - Activa `APP_ENV=production`, `APP_DEBUG=false`, `SESSION_SECURE_COOKIE=true`, `TRUSTED_PROXIES=127.0.0.1` (LEMP) / `127.0.0.1,172.16.0.0/12` (Docker), cabeceras de seguridad HTTP (HSTS, CSP, `X-Frame-Options: DENY`, `nosniff`), `server_tokens off`, `expose_php = Off` y `disable_functions` en PHP-FPM.
+  - Endurece el sistema con parches de seguridad (`apt-get upgrade`), firewall **UFW** (`22/80/443`), **Fail2ban** (`sshd`), SSH reforzado y copias de seguridad con permisos estrictos (`700`/`600`).
   - En el **portal público**, Nginx permite **únicamente `/datuak/artikuluak.xml`** y devuelve **`403`** para `/datuak/sinadurak/` y archivos `*.sql`.
   - En modo Docker, usa `docker-compose.prod.yml` (puertos cerrados a `127.0.0.1` y Adminer desactivado).
 - **Automatización (`cron` en `/etc/cron.d/galdutakoak`):**
   - `03:00` todos los días: marca artículos caducados a los 2 años y regenera `artikuluak.xml`.
-  - `03:30` todos los días: volcado comprimido de MariaDB + fotos + firmas en `/var/backups/galdutakoak/` (retención de 30 días).
+  - `03:30` todos los días: volcado comprimido de MariaDB + fotos + firmas en `/var/backups/galdutakoak/` (permisos `700`/`600`, retención de 30 días).
+
+> Para el manual completo de **acceso de trabajadores, ciudadanía, DNS, PWA Offline, roles y operación diaria**, consulta [`deploy/GUIA_ACCESO_Y_OPERACION.md`](GUIA_ACCESO_Y_OPERACION.md).
 
 ---
 
