@@ -28,7 +28,9 @@ Route::get('/hizkuntza/{locale}', [LoginController::class, 'switchLocale'])
 // Autentifikazioa
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [LoginController::class, 'showLogin'])->name('login');
-    Route::post('/login', [LoginController::class, 'login'])->name('login.submit');
+    Route::post('/login', [LoginController::class, 'login'])
+        ->middleware('throttle:15,1')
+        ->name('login.submit');
 });
 
 Route::middleware('auth')->group(function (): void {
@@ -41,7 +43,7 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/erregistroa', [ErregistroaController::class, 'store'])->name('erregistroa.store');
 
     // Offline PWA sinkronizazio APIa
-    Route::prefix('/api/offline')->name('api.offline.')->group(function (): void {
+    Route::prefix('/api/offline')->name('api.offline.')->middleware('throttle:30,1')->group(function (): void {
         Route::get('/snapshot', [OfflineSyncController::class, 'snapshot'])->name('snapshot');
         Route::post('/sync', [OfflineSyncController::class, 'sync'])->name('sync');
     });

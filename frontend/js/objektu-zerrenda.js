@@ -141,6 +141,15 @@ document.addEventListener("DOMContentLoaded", () => {
   let cards = []; 
   let visibleLimit = 6; 
 
+  const SAFE_IMG_REGEX = /^[A-Za-z0-9._-]+\.(jpg|jpeg|png|gif|webp)$/i;
+
+  function isAvailableInCatalog(art) {
+    const egoeraEl = art.querySelector("egoera");
+    if (!egoeraEl) return true;
+    const val = egoeraEl.textContent.trim().toUpperCase();
+    return val === '' || val === 'BILTEGIAN' || val === 'AURKITUA';
+  }
+
   if (categorySelect) {
     fetch('/datuak/artikuluak.xml')
       .then(response => {
@@ -149,12 +158,12 @@ document.addEventListener("DOMContentLoaded", () => {
       })
       .then(str => new window.DOMParser().parseFromString(str, "text/xml"))
       .then(xmlDoc => {
-        const artikuluak = xmlDoc.querySelectorAll("artikulua");
+        const artikuluak = Array.from(xmlDoc.querySelectorAll("artikulua")).filter(isAvailableInCatalog);
         const uniqueKats = new Set();
         
         artikuluak.forEach(art => {
-          const kat = art.querySelector("kategoria") ? art.querySelector("kategoria").textContent : 'Bestelakoak';
-          uniqueKats.add(kat);
+          const kat = art.querySelector("kategoria") ? art.querySelector("kategoria").textContent.trim() : 'Bestelakoak';
+          uniqueKats.add(kat || 'Bestelakoak');
         });
 
         uniqueKats.forEach(izena => {
@@ -175,48 +184,75 @@ document.addEventListener("DOMContentLoaded", () => {
       })
       .then(str => new window.DOMParser().parseFromString(str, "text/xml"))
       .then(xmlDoc => {
-        const artikuluak = xmlDoc.querySelectorAll("artikulua");
-        catalogGrid.innerHTML = ''; 
+        const artikuluak = Array.from(xmlDoc.querySelectorAll("artikulua")).filter(isAvailableInCatalog);
+        catalogGrid.textContent = '';
 
         artikuluak.forEach(art => {
-          const id = art.querySelector("id") ? art.querySelector("id").textContent : '?';
-          const izena = art.querySelector("izena") ? art.querySelector("izena").textContent : 'Izen gabea';
-          const kategoria = art.querySelector("kategoria") ? art.querySelector("kategoria").textContent : 'Bestelakoak';
-          const deskribapena = art.querySelector("deskribapena") ? art.querySelector("deskribapena").textContent : '';
+          const id = art.querySelector("id") ? art.querySelector("id").textContent.trim() : '?';
+          const izena = art.querySelector("izena") ? art.querySelector("izena").textContent.trim() : 'Izen gabea';
+          const kategoria = art.querySelector("kategoria") ? art.querySelector("kategoria").textContent.trim() : 'Bestelakoak';
+          const deskribapena = art.querySelector("deskribapena") ? art.querySelector("deskribapena").textContent.trim() : '';
           const sarreraData = art.querySelector("sarreraData") ? art.querySelector("sarreraData").textContent.trim() : '';
           const argazkia = art.querySelector("argazkia") ? art.querySelector("argazkia").textContent.trim() : '';
-          
-          let visualContent = '';
-          if (argazkia !== '') {
-            visualContent = `<img src="/irudiak/${argazkia}" alt="${izena}" class="item-img-cover">`;
-          } else {
-            visualContent = `
-              <div class="img-placeholder">
-                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
-                <span class="img-placeholder-text">Argazkirik gabe</span>
-              </div>`;
-          }
 
           const card = document.createElement('div');
-          card.className = 'item-card';
+          card.className = 'item-card d-none';
           card.setAttribute('data-category', kategoria);
-          card.classList.add('d-none'); 
-          
-          let dataHTML = '';
+
+          const imgWrap = document.createElement('div');
+          imgWrap.className = 'item-img';
+          if (argazkia !== '' && SAFE_IMG_REGEX.test(argazkia)) {
+            const img = document.createElement('img');
+            img.src = '/irudiak/' + encodeURIComponent(argazkia);
+            img.alt = izena;
+            img.className = 'item-img-cover';
+            imgWrap.appendChild(img);
+          } else {
+            const ph = document.createElement('div');
+            ph.className = 'img-placeholder';
+            ph.innerHTML = '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>';
+            const phText = document.createElement('span');
+            phText.className = 'img-placeholder-text';
+            phText.textContent = 'Argazkirik gabe';
+            ph.appendChild(phText);
+            imgWrap.appendChild(ph);
+          }
+          card.appendChild(imgWrap);
+
+          const info = document.createElement('div');
+          info.className = 'item-info';
+
+          const badge = document.createElement('span');
+          badge.className = 'item-cat-badge';
+          badge.textContent = kategoria.toUpperCase();
+          info.appendChild(badge);
+
+          const title = document.createElement('h3');
+          title.className = 'item-name item-name-spaced';
+          title.textContent = izena;
+          info.appendChild(title);
+
           if (sarreraData !== '') {
-            dataHTML = `<span class="item-date">Aurkituta: ${sarreraData}</span>`;
+            const dateEl = document.createElement('span');
+            dateEl.className = 'item-date';
+            dateEl.textContent = 'Aurkituta: ' + sarreraData;
+            info.appendChild(dateEl);
           }
 
-          card.innerHTML = `
-            <div class="item-img">${visualContent}</div>
-            <div class="item-info">
-              <span class="item-cat-badge">${kategoria.toUpperCase()}</span>
-              <h3 class="item-name item-name-spaced">${izena}</h3>
-              ${dataHTML}
-              ${deskribapena ? `<p class="item-desc">${deskribapena}</p>` : ''}
-              <a href="mailto:galduaurkituak@bermeo.eus?subject=Erreklamazioa:%20${encodeURIComponent(izena)}%20(ID:%20${id})" class="btn-claim mt-auto">Mezu bat bidali</a>
-            </div>
-          `;
+          if (deskribapena !== '') {
+            const descEl = document.createElement('p');
+            descEl.className = 'item-desc';
+            descEl.textContent = deskribapena;
+            info.appendChild(descEl);
+          }
+
+          const claimLink = document.createElement('a');
+          claimLink.href = 'mailto:galduaurkituak@bermeo.eus?subject=Erreklamazioa:%20' + encodeURIComponent(izena) + '%20(ID:%20' + encodeURIComponent(id) + ')';
+          claimLink.className = 'btn-claim mt-auto';
+          claimLink.textContent = 'Mezu bat bidali';
+          info.appendChild(claimLink);
+
+          card.appendChild(info);
           catalogGrid.appendChild(card);
         });
 

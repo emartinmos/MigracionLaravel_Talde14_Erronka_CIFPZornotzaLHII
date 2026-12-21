@@ -32,6 +32,7 @@ HTTPS_MODO=""
 EMAIL_CERT=""
 IPS_PERMITIDAS=""
 NO_INTERACTIVO="false"
+ROTATED_PASSWORDS="false"
 
 # --- Utilidades ---
 log()  { printf "\n\033[1;34m[GALDUTAKOAK]\033[0m %s\n" "$*"; }
@@ -135,15 +136,47 @@ if [[ "$HTTPS_MODO" == "ninguno" ]]; then
     SECURE_COOKIE="false"
 fi
 
-# --- Paquetes comunes base ---
-log "Actualizando repositorios e instalando utilidades base..."
+# --- Paquetes comunes base y parches de seguridad ---
+log "Actualizando repositorios, aplicando parches de seguridad e instalando utilidades base..."
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
-apt-get install -y -qq curl git unzip openssl ca-certificates gnupg lsb-release nginx cron
+apt-get upgrade -y -qq
+apt-get install -y -qq curl git unzip openssl ca-certificates gnupg lsb-release nginx cron ufw fail2ban
 
 if [[ "$HTTPS_MODO" == "certbot" ]]; then
     apt-get install -y -qq certbot python3-certbot-nginx
 fi
+
+# Ocultar version de Nginx globalmente
+cat > /etc/nginx/conf.d/00-security.conf <<'EOF'
+server_tokens off;
+EOF
+
+# Endurecimiento de firewall (UFW), Fail2ban y SSH
+log "Configurando firewall UFW, Fail2ban y endurecimiento SSH..."
+ufw default deny incoming >/dev/null 2>&1 || true
+ufw default allow outgoing >/dev/null 2>&1 || true
+ufw allow 22/tcp >/dev/null 2>&1 || true
+ufw allow 80/tcp >/dev/null 2>&1 || true
+ufw allow 443/tcp >/dev/null 2>&1 || true
+ufw --force enable >/dev/null 2>&1 || true
+
+cat > /etc/fail2ban/jail.d/galdutakoak.local <<'EOF'
+[sshd]
+enabled = true
+maxretry = 5
+bantime = 3600
+findtime = 600
+EOF
+systemctl enable --now fail2ban >/dev/null 2>&1 || true
+
+mkdir -p /etc/ssh/sshd_config.d
+cat > /etc/ssh/sshd_config.d/99-galdutakoak.conf <<'EOF'
+PermitRootLogin prohibit-password
+X11Forwarding no
+MaxAuthTries 3
+EOF
+sshd -t 2>/dev/null && systemctl reload ssh 2>/dev/null || true
 
 # --- Contraseñas seguras ---
 DB_ROOT_PASS="$(rand_pass)"
@@ -164,12 +197,18 @@ if [[ -n "$IPS_PERMITIDAS" ]]; then
     IP_ALLOW_BLOCK+="    deny all;\n"
 fi
 
-# Asegurar carpetas compartidas
+# Asegurar carpetas compartidas (permisos estrictos en backups RGPD)
 mkdir -p \
     "$APP_DIR/partekatutako_datuak/sinadurak" \
     "$APP_DIR/artikulu_irudiak" \
     "$APP_DIR/logs" \
     "$BACKUP_DIR"
+chmod 700 "$BACKUP_DIR"
+
+HSTS_HEADER=""
+if [[ "$HTTPS_MODO" != "ninguno" ]]; then
+    HSTS_HEADER='    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;'
+fi
 
 # =============================================================================
 # FUNCION: Instalar certificados TLS (Certbot o Autofirmado)
@@ -194,15 +233,19 @@ configurar_tls() {
     fi
 
     if [[ "$HTTPS_MODO" == "autofirmado" ]]; then
-        log "Generando certificado TLS interno (reemplazable por la CA municipal)..."
         mkdir -p /etc/ssl/galdutakoak
-        openssl req -x509 -nodes -days 825 -newkey rsa:2048 \
-            -keyout /etc/ssl/galdutakoak/privkey.pem \
-            -out /etc/ssl/galdutakoak/fullchain.pem \
-            -subj "/C=ES/ST=Bizkaia/L=Bermeo/O=Bermeoko Udala/CN=${DOMINIO_BO}" \
-            -addext "subjectAltName=DNS:${DOMINIO_BO},DNS:${DOMINIO_PORTAL},IP:127.0.0.1" \
-            >/dev/null 2>&1
-        chmod 600 /etc/ssl/galdutakoak/privkey.pem
+        if [[ ! -f /etc/ssl/galdutakoak/privkey.pem || ! -f /etc/ssl/galdutakoak/fullchain.pem ]]; then
+            log "Generando certificado TLS interno (reemplazable por la CA municipal)..."
+            openssl req -x509 -nodes -days 825 -newkey rsa:2048 \
+                -keyout /etc/ssl/galdutakoak/privkey.pem \
+                -out /etc/ssl/galdutakoak/fullchain.pem \
+                -subj "/C=ES/ST=Bizkaia/L=Bermeo/O=Bermeoko Udala/CN=${DOMINIO_BO}" \
+                -addext "subjectAltName=DNS:${DOMINIO_BO},DNS:${DOMINIO_PORTAL},IP:127.0.0.1" \
+                >/dev/null 2>&1
+            chmod 600 /etc/ssl/galdutakoak/privkey.pem
+        else
+            ok "Certificado TLS existente preservado en /etc/ssl/galdutakoak/."
+        fi
 
         for site in galdutakoak-backoffice galdutakoak-portal; do
             local conf="/etc/nginx/sites-available/${site}.conf"
@@ -229,6 +272,7 @@ EOF
 # FUNCION: Actualizar contraseñas semilla '1234' en LANGILEA
 # =============================================================================
 rotar_claves_app_docker() {
+    ROTATED_PASSWORDS="true"
     log "Sustituyendo las contraseñas semilla ('1234') de admin, langile1 e ikusle1 por claves seguras..."
     docker compose -f "$APP_DIR/docker-compose.yml" -f "$APP_DIR/docker-compose.prod.yml" exec -T laravel-app \
         php -r '
@@ -244,6 +288,7 @@ echo "Claves actualizadas\n";
 }
 
 rotar_claves_app_lemp() {
+    ROTATED_PASSWORDS="true"
     log "Sustituyendo las contraseñas semilla ('1234') de admin, langile1 e ikusle1 por claves seguras..."
     php -r '
 require $argv[1] . "/laravel-app/vendor/autoload.php";
@@ -302,7 +347,7 @@ APP_FALLBACK_LOCALE=eu
 APP_FAKER_LOCALE=es_ES
 APP_MAINTENANCE_DRIVER=file
 BCRYPT_ROUNDS=10
-TRUSTED_PROXIES=*
+TRUSTED_PROXIES=127.0.0.1,172.16.0.0/12
 
 LOG_CHANNEL=stack
 LOG_STACK=single
@@ -365,6 +410,12 @@ server {
     server_name ${DOMINIO_BO};
     client_max_body_size 20M;
 
+${HSTS_HEADER}
+    add_header X-Frame-Options "DENY" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+
 $(printf "%b" "$IP_ALLOW_BLOCK")
     location / {
         proxy_pass http://127.0.0.1:8080;
@@ -381,6 +432,12 @@ EOF
 server {
     listen 80;
     server_name ${DOMINIO_PORTAL};
+
+${HSTS_HEADER}
+    add_header X-Frame-Options "DENY" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
 
     location / {
         proxy_pass http://127.0.0.1:8000;
@@ -405,9 +462,11 @@ EOF
     cat > /usr/local/sbin/galdutakoak-backup.sh <<EOF
 #!/usr/bin/env bash
 set -euo pipefail
+umask 077
 STAMP="\$(date +%Y%m%d_%H%M)"
 DEST="${BACKUP_DIR}/\${STAMP}"
 mkdir -p "\$DEST"
+chmod 700 "\$DEST"
 cd "${APP_DIR}"
 docker compose -f docker-compose.yml -f docker-compose.prod.yml exec -T db \
     mariadb-dump -u root -p"${DB_ROOT_PASS}" --routines --triggers erronka_galduak \
@@ -462,8 +521,11 @@ desplegar_lemp() {
         rm -f /tmp/composer-setup.php
     fi
 
-    # Ajustes PHP 8.3 (limites de subida y OPcache)
+    # Ajustes PHP 8.3 (limites de subida, OPcache, expose_php Off y disable_functions solo en FPM)
     cp "$APP_DIR/docker/php/local.ini" /etc/php/8.3/fpm/conf.d/99-galdutakoak.ini
+    cat >> /etc/php/8.3/fpm/conf.d/99-galdutakoak.ini <<'EOF'
+disable_functions = exec,passthru,shell_exec,system,proc_open,popen,pcntl_exec
+EOF
     systemctl enable --now mariadb php8.3-fpm
 
     # 1. Inicializar MariaDB solo si erronka_galduak no existe (idempotente)
@@ -520,7 +582,7 @@ APP_FALLBACK_LOCALE=eu
 APP_FAKER_LOCALE=es_ES
 APP_MAINTENANCE_DRIVER=file
 BCRYPT_ROUNDS=10
-TRUSTED_PROXIES=*
+TRUSTED_PROXIES=127.0.0.1
 
 LOG_CHANNEL=stack
 LOG_STACK=single
@@ -578,22 +640,32 @@ server {
     index index.php;
     client_max_body_size 20M;
 
+${HSTS_HEADER}
+    add_header X-Frame-Options "DENY" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self';" always;
+
 $(printf "%b" "$IP_ALLOW_BLOCK")
     location /irudiak/ {
         alias ${APP_DIR}/artikulu_irudiak/;
         expires 7d;
         add_header Cache-Control "public";
+        add_header X-Content-Type-Options "nosniff" always;
         try_files \$uri =404;
     }
 
     location = /sw.js {
         add_header Cache-Control "no-cache, no-store, must-revalidate";
         add_header Service-Worker-Allowed "/";
+        add_header X-Content-Type-Options "nosniff" always;
         try_files \$uri =404;
     }
 
     location = /manifest.json {
         add_header Cache-Control "no-cache";
+        add_header X-Content-Type-Options "nosniff" always;
         try_files \$uri =404;
     }
 
@@ -620,10 +692,18 @@ server {
     root ${APP_DIR}/frontend;
     index index.html;
 
+${HSTS_HEADER}
+    add_header X-Frame-Options "DENY" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'unsafe-inline'; style-src 'self' https://cdn.jsdelivr.net 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self';" always;
+
     # RGPD: en el portal publico SOLO se expone artikuluak.xml (sinadurak y SQL bloqueados)
     location = /datuak/artikuluak.xml {
         alias ${APP_DIR}/partekatutako_datuak/artikuluak.xml;
         add_header Cache-Control "no-cache";
+        add_header X-Content-Type-Options "nosniff" always;
     }
 
     location ^~ /datuak/ {
@@ -634,6 +714,7 @@ server {
         alias ${APP_DIR}/artikulu_irudiak/;
         expires 7d;
         add_header Cache-Control "public";
+        add_header X-Content-Type-Options "nosniff" always;
         try_files \$uri =404;
     }
 
@@ -660,9 +741,11 @@ EOF
     cat > /usr/local/sbin/galdutakoak-backup.sh <<EOF
 #!/usr/bin/env bash
 set -euo pipefail
+umask 077
 STAMP="\$(date +%Y%m%d_%H%M)"
 DEST="${BACKUP_DIR}/\${STAMP}"
 mkdir -p "\$DEST"
+chmod 700 "\$DEST"
 mariadb-dump --routines --triggers erronka_galduak | gzip > "\$DEST/erronka_galduak.sql.gz"
 tar -czf "\$DEST/archivos.tar.gz" -C "${APP_DIR}" artikulu_irudiak partekatutako_datuak/sinadurak
 find "${BACKUP_DIR}" -mindepth 1 -maxdepth 1 -type d -mtime +30 -exec rm -rf {} +
@@ -688,7 +771,8 @@ else
     desplegar_lemp
 fi
 
-# Guardar credenciales generadas de forma segura (solo root)
+# Guardar credenciales generadas de forma segura (solo root, sin sobreescribir en re-ejecuciones idempotentes)
+if [[ "$ROTATED_PASSWORDS" == "true" || ! -f "$CREDS_FILE" ]]; then
 cat > "$CREDS_FILE" <<EOF
 ================================================================
   BERMEOKO UDALA — CREDENCIALES DE DESPLIEGUE (${MODO^^})
@@ -710,6 +794,9 @@ Usuario SQL 'root' (Docker):  ${DB_ROOT_PASS}
 ================================================================
 EOF
 chmod 600 "$CREDS_FILE"
+else
+    ok "Credenciales existentes preservadas en ${CREDS_FILE}."
+fi
 
 echo ""
 echo "================================================================"

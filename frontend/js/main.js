@@ -170,20 +170,23 @@ document.addEventListener('DOMContentLoaded', () => {
       .then(response => response.text())
       .then(str => new window.DOMParser().parseFromString(str, "text/xml"))
       .then(xmlDoc => {
-        const artikuluak = xmlDoc.querySelectorAll("artikulua");
-        categoryGrid.innerHTML = ''; 
+        const artikuluak = Array.from(xmlDoc.querySelectorAll("artikulua")).filter(art => {
+          const eg = art.querySelector("egoera");
+          const val = eg ? eg.textContent.trim().toUpperCase() : '';
+          return val === '' || val === 'BILTEGIAN' || val === 'AURKITUA';
+        });
+        categoryGrid.textContent = '';
 
         // Kategoriak dinamikoki elkartu eta zenbatu
         const counts = {};
         artikuluak.forEach(art => {
-          const katName = art.querySelector("kategoria") ? art.querySelector("kategoria").textContent : 'Bestelakoak';
-          counts[katName] = (counts[katName] || 0) + 1;
+          const katName = art.querySelector("kategoria") ? art.querySelector("kategoria").textContent.trim() : 'Bestelakoak';
+          const key = katName || 'Bestelakoak';
+          counts[key] = (counts[key] || 0) + 1;
         });
 
         Object.entries(counts).forEach(([izena, kopurua]) => {
-          // Izen xehea erabili estiloa bilatzeko (adib: "Jantziak" -> "jantziak")
           const styleKey = izena.toLowerCase();
-          
           const estilo = katEstiloak[styleKey] || { bg: "#F2F5FD", color: "#6B6F80", svg: '<circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/>' };
 
           const card = document.createElement('a');
@@ -193,19 +196,32 @@ document.addEventListener('DOMContentLoaded', () => {
           const currentLang = localStorage.getItem('appLang') || 'EU';
           const textObj = currentLang === 'ES' ? 'objetos' : 'objektu';
 
-          card.innerHTML = `
-            <div class="cat-icon" style="background:${estilo.bg};">
-              <svg viewBox="0 0 24 24" style="stroke:${estilo.color}; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round;"><g>${estilo.svg}</g></svg>
-            </div>
-            <div class="cat-name">${izena}</div>
-            <div class="cat-count">${kopurua} ${textObj}</div>
-          `;
+          const iconDiv = document.createElement('div');
+          iconDiv.className = 'cat-icon';
+          iconDiv.style.background = estilo.bg;
+          iconDiv.innerHTML = `<svg viewBox="0 0 24 24" style="stroke:${estilo.color}; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round;"><g>${estilo.svg}</g></svg>`;
+
+          const nameDiv = document.createElement('div');
+          nameDiv.className = 'cat-name';
+          nameDiv.textContent = izena;
+
+          const countDiv = document.createElement('div');
+          countDiv.className = 'cat-count';
+          countDiv.textContent = `${kopurua} ${textObj}`;
+
+          card.appendChild(iconDiv);
+          card.appendChild(nameDiv);
+          card.appendChild(countDiv);
           categoryGrid.appendChild(card);
         });
       })
       .catch(error => {
         console.error("Errorea:", error);
-        categoryGrid.innerHTML = '<p class="text-danger">Errorea datuak kargatzean.</p>';
+        categoryGrid.textContent = '';
+        const errP = document.createElement('p');
+        errP.className = 'text-danger';
+        errP.textContent = 'Errorea datuak kargatzean.';
+        categoryGrid.appendChild(errP);
       });
   }
 
@@ -217,56 +233,92 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // Hasierako datu asmatuak kendu eta txartela ezkutatu kargatu arte
-    mockupCard.innerHTML = '';
+    mockupCard.textContent = '';
     mockupCard.classList.add('mc-hidden');
 
     fetch('/datuak/artikuluak.xml')
       .then(response => response.text())
       .then(str => new window.DOMParser().parseFromString(str, "text/xml"))
       .then(xmlDoc => {
-        const artikuluak = Array.from(xmlDoc.querySelectorAll("artikulua"));
+        const artikuluak = Array.from(xmlDoc.querySelectorAll("artikulua")).filter(art => {
+          const eg = art.querySelector("egoera");
+          const val = eg ? eg.textContent.trim().toUpperCase() : '';
+          return val === '' || val === 'BILTEGIAN' || val === 'AURKITUA';
+        });
         if (artikuluak.length > 0) {
           let currentIndex = 0;
           
           function updateMockup() {
             const art = artikuluak[currentIndex];
-            const izena = art.querySelector("izena") ? art.querySelector("izena").textContent : 'Izen gabea';
-            const kategoria = art.querySelector("kategoria") ? art.querySelector("kategoria").textContent : '';
-            const deskribapena = art.querySelector("deskribapena") ? art.querySelector("deskribapena").textContent : '-';
-            const data = art.querySelector("sarreraData") ? art.querySelector("sarreraData").textContent : '-';
+            const izena = art.querySelector("izena") ? art.querySelector("izena").textContent.trim() : 'Izen gabea';
+            const kategoria = art.querySelector("kategoria") ? art.querySelector("kategoria").textContent.trim() : '';
+            const deskribapena = art.querySelector("deskribapena") ? art.querySelector("deskribapena").textContent.trim() : '-';
+            const data = art.querySelector("sarreraData") ? art.querySelector("sarreraData").textContent.trim() : '-';
 
-            // Uneko hizkuntza mantendu etiketentzat
             const currentLang = localStorage.getItem('appLang') || 'EU';
             const labelDesc = currentLang === 'ES' ? 'Descripción' : 'Deskribapena';
             const labelDate = currentLang === 'ES' ? 'Fecha' : 'Data';
 
-            // Irteera-animazioa
             mockupCard.classList.add('mc-hidden');
 
             setTimeout(() => {
-              // Txartelaren barrualdea berreraiki XML datuekin
-              mockupCard.innerHTML = `
-                <div class="mc-header">
-                  <div class="mc-icon">
-                    <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
-                  </div>
-                  <div>
-                    <div class="mc-title">${izena}</div>
-                    <div class="mc-sub" style="text-transform: capitalize;">${kategoria}</div>
-                  </div>
-                </div>
-                <div class="mc-field">
-                  <div class="mc-label">${labelDesc}</div>
-                  <div class="mc-value" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-overflow: ellipsis;" title="${deskribapena}">${deskribapena}</div>
-                </div>
-                <div class="mc-divider"></div>
-                <div class="mc-row">
-                  <div class="mc-field">
-                    <div class="mc-label">${labelDate}</div>
-                    <div class="mc-value"><span class="mc-tag">${data}</span></div>
-                  </div>
-                </div>
-              `;
+              mockupCard.textContent = '';
+
+              const header = document.createElement('div');
+              header.className = 'mc-header';
+              const iconBox = document.createElement('div');
+              iconBox.className = 'mc-icon';
+              iconBox.innerHTML = '<svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>';
+              const titleWrap = document.createElement('div');
+              const titleDiv = document.createElement('div');
+              titleDiv.className = 'mc-title';
+              titleDiv.textContent = izena;
+              const subDiv = document.createElement('div');
+              subDiv.className = 'mc-sub';
+              subDiv.style.textTransform = 'capitalize';
+              subDiv.textContent = kategoria;
+              titleWrap.appendChild(titleDiv);
+              titleWrap.appendChild(subDiv);
+              header.appendChild(iconBox);
+              header.appendChild(titleWrap);
+
+              const fieldDesc = document.createElement('div');
+              fieldDesc.className = 'mc-field';
+              const lblD = document.createElement('div');
+              lblD.className = 'mc-label';
+              lblD.textContent = labelDesc;
+              const valD = document.createElement('div');
+              valD.className = 'mc-value';
+              valD.style.cssText = 'display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-overflow: ellipsis;';
+              valD.title = deskribapena;
+              valD.textContent = deskribapena;
+              fieldDesc.appendChild(lblD);
+              fieldDesc.appendChild(valD);
+
+              const divider = document.createElement('div');
+              divider.className = 'mc-divider';
+
+              const row = document.createElement('div');
+              row.className = 'mc-row';
+              const fieldDate = document.createElement('div');
+              fieldDate.className = 'mc-field';
+              const lblDt = document.createElement('div');
+              lblDt.className = 'mc-label';
+              lblDt.textContent = labelDate;
+              const valDt = document.createElement('div');
+              valDt.className = 'mc-value';
+              const tagDt = document.createElement('span');
+              tagDt.className = 'mc-tag';
+              tagDt.textContent = data;
+              valDt.appendChild(tagDt);
+              fieldDate.appendChild(lblDt);
+              fieldDate.appendChild(valDt);
+              row.appendChild(fieldDate);
+
+              mockupCard.appendChild(header);
+              mockupCard.appendChild(fieldDesc);
+              mockupCard.appendChild(divider);
+              mockupCard.appendChild(row);
               
               // Sarrera-animazioa
               mockupCard.classList.remove('mc-hidden');

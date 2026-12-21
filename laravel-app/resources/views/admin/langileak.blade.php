@@ -107,12 +107,12 @@
                             </select>
                         </label>
                         <label>
-                            Pasahitza *
-                            <input type="password" name="pasahitza" required minlength="4">
+                            Pasahitza * (gutxienez 10 karaktere, letrak eta zenbakiak)
+                            <input type="password" name="pasahitza" required minlength="10">
                         </label>
                         <label>
                             Pasahitza berretsi *
-                            <input type="password" name="pasahitza_confirmation" required minlength="4">
+                            <input type="password" name="pasahitza_confirmation" required minlength="10">
                         </label>
                     </fieldset>
                     <footer>
@@ -159,8 +159,8 @@
                             </select>
                         </label>
                         <label data-zabalera="osoa">
-                            Pasahitz berria (hutsik utzi ez aldatzeko)
-                            <input type="password" name="pasahitza" placeholder="••••••••" minlength="4">
+                            Pasahitz berria (hutsik utzi ez aldatzeko · gutxienez 10 karaktere, letrak eta zenbakiak)
+                            <input type="password" name="pasahitza" placeholder="••••••••••" minlength="10">
                         </label>
                     </fieldset>
                     <footer>

@@ -9,6 +9,7 @@ use App\Services\EmanaldiaService;
 use App\Services\ErreklamazioaMatchingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -144,13 +145,23 @@ class EmanaldiaController extends Controller
         return redirect($target)->with('toast_arrakasta', 'Emanaldia ondo formalizatu da.');
     }
 
-    public function sinadura(string $fitxategia): BinaryFileResponse
+    public function sinadura(Request $request, string $fitxategia): BinaryFileResponse
     {
         $path = $this->emanaldiaService->getSinaduraFullPath($fitxategia);
         if (! is_file($path)) {
             abort(404);
         }
 
-        return response()->file($path);
+        Log::channel('security')->info('signature_downloaded', [
+            'user_id' => $request->user()?->id_langile,
+            'file' => basename($path),
+            'ip' => $request->ip(),
+        ]);
+
+        return response()->download($path, basename($path), [
+            'X-Content-Type-Options' => 'nosniff',
+            'Content-Security-Policy' => "default-src 'none'; sandbox",
+            'Cache-Control' => 'no-store, private',
+        ]);
     }
 }

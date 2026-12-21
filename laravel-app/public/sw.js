@@ -1,5 +1,5 @@
-const STATIC_CACHE = 'galdutakoak-static-v4';
-const PAGES_CACHE = 'galdutakoak-pages-v4';
+const STATIC_CACHE = 'galdutakoak-static-v5';
+const PAGES_CACHE = 'galdutakoak-pages-v5';
 
 const PRECACHE_ASSETS = [
     '/offline.html',
@@ -52,8 +52,14 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // Ez cacheatu API, osasun-pinga edo deskarga dinamikoak
-    if (url.pathname === '/up' || url.pathname.startsWith('/api/') || url.pathname.startsWith('/sinadurak/') || url.pathname.endsWith('/csv')) {
+    // Ez cacheatu API, administrazioa, osasun-pinga edo deskarga dinamikoak
+    if (
+        url.pathname === '/up' ||
+        url.pathname.startsWith('/api/') ||
+        url.pathname.startsWith('/admin') ||
+        url.pathname.startsWith('/sinadurak/') ||
+        url.pathname.endsWith('/csv')
+    ) {
         return;
     }
 

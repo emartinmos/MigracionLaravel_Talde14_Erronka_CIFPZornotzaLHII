@@ -79,7 +79,7 @@
                 <a href="{{ route('locale.switch', app()->getLocale() === 'eu' ? 'es' : 'eu') }}">
                     {{ app()->getLocale() === 'eu' ? 'ES' : 'EU' }}
                 </a>
-                <form method="POST" action="{{ route('logout') }}">
+                <form method="POST" action="{{ route('logout') }}" @submit="handleLogout($event)">
                     @csrf
                     <button type="submit">{{ __('app.nav.logout') }}</button>
                 </form>

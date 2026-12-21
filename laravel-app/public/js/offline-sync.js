@@ -284,6 +284,37 @@
                 await this.refreshQueue();
                 window.dispatchEvent(new CustomEvent('galdutakoak:snapshot-updated'));
             },
+
+            async handleLogout(event) {
+                const form = event.target;
+                if (this.pendingCount > 0) {
+                    const proceed = confirm(
+                        'Sinkronizatu gabeko ' + this.pendingCount + ' aldaketa daude. Saioa itxi nahi duzu? (Tokiko datu-kopia garbituko da pribatutasunagatik.)'
+                    );
+                    if (!proceed) {
+                        event.preventDefault();
+                        return;
+                    }
+                }
+
+                event.preventDefault();
+                try {
+                    if (global.OfflineDB && typeof global.OfflineDB.clearSnapshots === 'function') {
+                        await global.OfflineDB.clearSnapshots();
+                    }
+                    if ('caches' in global) {
+                        const keys = await caches.keys();
+                        await Promise.all(
+                            keys
+                                .filter((k) => k.startsWith('galdutakoak-pages-'))
+                                .map((k) => caches.delete(k))
+                        );
+                    }
+                } catch (e) {
+                    console.warn('Logout garbiketa errorea:', e);
+                }
+                form.submit();
+            },
         };
     };
 })(window);

@@ -143,6 +143,12 @@ class OfflineSyncController extends Controller
             $operations = [];
         }
 
+        if (count($operations) > 50) {
+            return response()->json([
+                'message' => 'Gehienez 50 eragiketa sinkronizatu daitezke batera.',
+            ], 422);
+        }
+
         $results = [];
         $needsXmlExport = false;
 
@@ -244,6 +250,14 @@ class OfflineSyncController extends Controller
         }
 
         $photo = $request->file("file_{$uuid}_argazkia");
+        if ($photo !== null) {
+            $fv = Validator::make(['argazkia' => $photo], [
+                'argazkia' => ['file', 'mimes:jpg,jpeg,png,gif,webp', 'max:5120'],
+            ]);
+            if ($fv->fails()) {
+                throw new \RuntimeException($fv->errors()->first());
+            }
+        }
         $res = $this->artikuluaService->erregistratu($v->validated(), $photo, $user->id_langile, false);
 
         return [
@@ -277,6 +291,14 @@ class OfflineSyncController extends Controller
         }
 
         $photo = $request->file("file_{$uuid}_argazkia");
+        if ($photo !== null) {
+            $fv = Validator::make(['argazkia' => $photo], [
+                'argazkia' => ['file', 'mimes:jpg,jpeg,png,gif,webp', 'max:5120'],
+            ]);
+            if ($fv->fails()) {
+                throw new \RuntimeException($fv->errors()->first());
+            }
+        }
         $this->artikuluaService->eguneratu($artikulua, $v->validated(), $photo, false);
 
         return [
@@ -351,8 +373,11 @@ class OfflineSyncController extends Controller
         }
 
         $sinadura = $request->file("file_{$uuid}_sinadura");
-        if (! $sinadura) {
-            throw new \RuntimeException('Sinadura dokumentua derrigorrezkoa da.');
+        $fv = Validator::make(['sinadura' => $sinadura], [
+            'sinadura' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:10240'],
+        ]);
+        if ($fv->fails()) {
+            throw new \RuntimeException($fv->errors()->first());
         }
 
         $mota = ($payload['hartzaile_mota'] ?? 'pertsona') === 'erakundea' ? 'erakundea' : 'pertsona';

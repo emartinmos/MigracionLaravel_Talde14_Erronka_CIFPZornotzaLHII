@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Mugimendua;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -31,8 +33,13 @@ class AuditoriaController extends Controller
         ]);
     }
 
-    public function exportCsv(): StreamedResponse
+    public function exportCsv(Request $request): StreamedResponse
     {
+        Log::channel('security')->info('audit_csv_exported', [
+            'user_id' => $request->user()?->id_langile,
+            'ip' => $request->ip(),
+        ]);
+
         $mugimenduak = Mugimendua::with('langilea')
             ->orderByDesc('data')
             ->orderByDesc('id_mugimendua')
@@ -65,6 +72,10 @@ class AuditoriaController extends Controller
 
     private function esc(string $value): string
     {
+        if ($value !== '' && preg_match('/^[=+\-@\t\r]/', $value)) {
+            $value = "'".$value;
+        }
+
         return str_replace('"', '""', $value);
     }
 }

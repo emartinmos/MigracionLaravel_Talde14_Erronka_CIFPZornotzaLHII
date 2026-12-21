@@ -111,6 +111,16 @@
         });
     }
 
+    async function clearSnapshots() {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+            const tx = db.transaction('snapshot', 'readwrite');
+            tx.objectStore('snapshot').clear();
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => reject(tx.error);
+        });
+    }
+
     global.OfflineDB = {
         openDB,
         setSnapshot,
@@ -119,5 +129,6 @@
         getQueue,
         updateQueueItem,
         removeQueueItem,
+        clearSnapshots,
     };
 })(window);
