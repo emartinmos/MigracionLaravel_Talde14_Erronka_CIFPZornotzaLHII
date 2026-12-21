@@ -60,7 +60,7 @@
                 </div>
                 <menu>
                     <template x-if="selected && selected.egoera === 'irekita' && !String(selected.id).startsWith('OFFLINE-')">
-                        <a :href="selected.emanaldia_url" data-botoia="arrakasta">Ebatzi</a>
+                        <a :href="selected.emanaldia_url" data-botoia="nagusia">Ebatzi</a>
                     </template>
                     <template x-if="selected && selected.egoera === 'irekita' && !String(selected.id).startsWith('OFFLINE-')">
                         <form method="POST" :action="selected.egoera_url" @submit="handleOfflineForm($event, 'erreklamazioa.status', String(selected.id))">
