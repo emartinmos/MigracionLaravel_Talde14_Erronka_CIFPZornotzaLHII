@@ -1,0 +1,392 @@
+/* =========================================================================
+ * EGITURA OROKORRA — SIDEBAR, GOIBURUA, OFFLINE BARRA ETA EDUKIA
+ * ========================================================================= */
+body[data-diseinua="app"] {
+	display: grid;
+	grid-template-columns: var(--sidebar-width) 1fr;
+	min-height: 100vh;
+}
+
+	body[data-diseinua="app"] > aside {
+		position: sticky;
+		top: 0;
+		height: 100vh;
+		display: flex;
+		flex-direction: column;
+		background-color: var(--surface);
+		border-right: 1px solid var(--border);
+		overflow-y: auto;
+		z-index: 30;
+	}
+
+		body[data-diseinua="app"] > aside > header {
+			display: flex;
+			align-items: center;
+			gap: 0.75rem;
+			padding: 1.15rem 1.25rem;
+			border-bottom: 1px solid var(--border);
+		}
+
+			body[data-diseinua="app"] > aside > header > img {
+				width: 40px;
+				height: 40px;
+				object-fit: contain;
+				border-radius: var(--radius-sm);
+				flex-shrink: 0;
+			}
+
+			body[data-diseinua="app"] > aside > header > div {
+				min-width: 0;
+			}
+
+				body[data-diseinua="app"] > aside > header > div > strong {
+					display: block;
+					font-size: 0.98rem;
+					color: var(--primary);
+					line-height: 1.2;
+				}
+
+				body[data-diseinua="app"] > aside > header > div > small {
+					display: block;
+					font-size: 0.72rem;
+					font-weight: 700;
+					letter-spacing: 0.06em;
+					color: var(--text-muted);
+					margin-top: 0.15rem;
+				}
+
+		body[data-diseinua="app"] > aside > nav {
+			flex: 1;
+			display: flex;
+			flex-direction: column;
+			gap: 0.25rem;
+			padding: 0.9rem 0.75rem;
+		}
+
+			body[data-diseinua="app"] > aside > nav > a,
+			body[data-diseinua="app"] > aside > nav > form > button {
+				width: 100%;
+				display: flex;
+				align-items: center;
+				gap: 0.65rem;
+				padding: 0.65rem 0.9rem;
+				border-radius: var(--radius-sm);
+				border: 1px solid transparent;
+				background: transparent;
+				color: var(--text-body);
+				font-size: 0.92rem;
+				font-weight: 500;
+				text-align: left;
+				cursor: pointer;
+				transition: background-color 0.15s ease, color 0.15s ease;
+			}
+
+			body[data-diseinua="app"] > aside > nav > a:hover,
+			body[data-diseinua="app"] > aside > nav > form > button:hover {
+				background-color: var(--surface-alt);
+				color: var(--primary);
+			}
+
+			body[data-diseinua="app"] > aside > nav > a[aria-current="page"] {
+				background-color: var(--primary-soft);
+				color: var(--primary);
+				font-weight: 700;
+				border-color: rgba(52, 87, 213, 0.2);
+			}
+
+			body[data-diseinua="app"] > aside > nav > hr {
+				width: 100%;
+				border: 0;
+				border-top: 1px solid var(--border);
+				margin: 0.5rem 0;
+			}
+
+		body[data-diseinua="app"] > aside > footer {
+			padding: 0.9rem 1rem 1.1rem;
+			border-top: 1px solid var(--border);
+			display: flex;
+			flex-direction: column;
+			gap: 0.65rem;
+			background-color: var(--surface-alt);
+		}
+
+			body[data-diseinua="app"] > aside > footer > a {
+				display: block;
+				text-align: center;
+				padding: 0.5rem 0.75rem;
+				border-radius: var(--radius-sm);
+				background-color: var(--primary-soft);
+				color: var(--primary);
+				font-size: 0.84rem;
+				font-weight: 700;
+				border: 1px solid rgba(52, 87, 213, 0.25);
+			}
+
+			body[data-diseinua="app"] > aside > footer > a:hover {
+				background-color: var(--primary);
+				color: var(--text-inverse);
+			}
+
+			body[data-diseinua="app"] > aside > footer > div {
+				display: flex;
+				align-items: center;
+				gap: 0.65rem;
+			}
+
+				body[data-diseinua="app"] > aside > footer > div > span {
+					width: 36px;
+					height: 36px;
+					border-radius: 999px;
+					background-color: var(--primary);
+					color: var(--text-inverse);
+					font-weight: 700;
+					font-size: 0.85rem;
+					display: grid;
+					place-items: center;
+					flex-shrink: 0;
+				}
+
+				body[data-diseinua="app"] > aside > footer > div > div {
+					min-width: 0;
+					flex: 1;
+				}
+
+					body[data-diseinua="app"] > aside > footer > div > div > strong {
+						display: block;
+						font-size: 0.88rem;
+						white-space: nowrap;
+						overflow: hidden;
+						text-overflow: ellipsis;
+					}
+
+					body[data-diseinua="app"] > aside > footer > div > div > small {
+						display: block;
+						font-size: 0.76rem;
+						color: var(--text-muted);
+					}
+
+			body[data-diseinua="app"] > aside > footer > menu {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 0.5rem;
+				margin: 0;
+				padding: 0;
+				list-style: none;
+			}
+
+				body[data-diseinua="app"] > aside > footer > menu > form {
+					flex: 1;
+				}
+
+					body[data-diseinua="app"] > aside > footer > menu > form > button {
+						width: 100%;
+						padding: 0.45rem 0.65rem;
+						border-radius: var(--radius-sm);
+						border: 1px solid var(--border-strong);
+						background-color: var(--surface);
+						color: var(--danger);
+						font-size: 0.84rem;
+						font-weight: 600;
+						cursor: pointer;
+					}
+
+					body[data-diseinua="app"] > aside > footer > menu > form > button:hover {
+						background-color: var(--danger-bg);
+						border-color: var(--danger);
+					}
+
+				body[data-diseinua="app"] > aside > footer > menu > a {
+					padding: 0.45rem 0.6rem;
+					border-radius: var(--radius-sm);
+					border: 1px solid var(--border-strong);
+					background-color: var(--surface);
+					font-size: 0.78rem;
+					font-weight: 700;
+					color: var(--text-muted);
+				}
+
+	body[data-diseinua="app"] > div {
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+	}
+
+		body[data-diseinua="app"] > div > header {
+			position: sticky;
+			top: 0;
+			z-index: 20;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 1rem;
+			padding: 0.75rem 1.75rem;
+			background-color: var(--surface);
+			border-bottom: 1px solid var(--border);
+		}
+
+			body[data-diseinua="app"] > div > header > div {
+				display: flex;
+				align-items: center;
+				gap: 0.75rem;
+			}
+
+				body[data-diseinua="app"] > div > header > div > button {
+					display: none;
+					padding: 0.4rem 0.65rem;
+					border-radius: var(--radius-sm);
+					border: 1px solid var(--border-strong);
+					background-color: var(--surface);
+					cursor: pointer;
+				}
+
+				body[data-diseinua="app"] > div > header > div > h1 {
+					margin: 0;
+					font-size: 1.25rem;
+					font-weight: 700;
+					color: var(--text-main);
+				}
+
+			body[data-diseinua="app"] > div > header > aside {
+				display: flex;
+				align-items: center;
+				gap: 0.6rem;
+				flex-wrap: wrap;
+			}
+
+				body[data-diseinua="app"] > div > header > aside > span {
+					display: inline-flex;
+					align-items: center;
+					gap: 0.4rem;
+					padding: 0.25rem 0.7rem;
+					border-radius: 999px;
+					font-size: 0.78rem;
+					font-weight: 700;
+				}
+
+				body[data-diseinua="app"] > div > header > aside > span[data-konexioa="online"] {
+					background-color: var(--success-bg);
+					color: var(--success);
+				}
+
+				body[data-diseinua="app"] > div > header > aside > span[data-konexioa="offline"] {
+					background-color: var(--warning-bg);
+					color: var(--warning);
+				}
+
+				body[data-diseinua="app"] > div > header > aside > button {
+					padding: 0.3rem 0.75rem;
+					border-radius: 999px;
+					border: 1px solid var(--primary);
+					background-color: var(--primary-soft);
+					color: var(--primary);
+					font-size: 0.78rem;
+					font-weight: 700;
+					cursor: pointer;
+				}
+
+				body[data-diseinua="app"] > div > header > aside > button:hover {
+					background-color: var(--primary);
+					color: var(--text-inverse);
+				}
+
+		body[data-diseinua="app"] > div > section[data-barra="offline"] {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 1rem;
+			padding: 0.65rem 1.75rem;
+			background-color: var(--warning-bg);
+			color: var(--warning);
+			border-bottom: 1px solid #F59E0B;
+			font-size: 0.88rem;
+			font-weight: 600;
+		}
+
+		body[data-diseinua="app"] > div > main {
+			flex: 1;
+			padding: 1.5rem 1.75rem 2.25rem;
+			max-width: 1440px;
+			width: 100%;
+		}
+
+	body[data-diseinua="app"] > aside[role="status"] {
+		position: fixed;
+		top: auto;
+		right: 1.25rem;
+		bottom: 1.25rem;
+		z-index: 60;
+		height: auto;
+		width: auto;
+		max-width: 420px;
+		background: transparent;
+		border: 0;
+		overflow: visible;
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+		pointer-events: none;
+	}
+
+		body[data-diseinua="app"] > aside[role="status"] > output {
+			pointer-events: auto;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 0.75rem;
+			padding: 0.8rem 1rem;
+			border-radius: var(--radius-md);
+			font-size: 0.9rem;
+			font-weight: 600;
+			box-shadow: var(--shadow-md);
+			border: 1px solid transparent;
+		}
+
+		body[data-diseinua="app"] > aside[role="status"] > output[data-mota="arrakasta"] {
+			background-color: var(--success-bg);
+			color: var(--success);
+			border-color: #86EFAC;
+		}
+
+		body[data-diseinua="app"] > aside[role="status"] > output[data-mota="errorea"] {
+			background-color: var(--danger-bg);
+			color: var(--danger);
+			border-color: #FCA5A5;
+		}
+
+		body[data-diseinua="app"] > aside[role="status"] > output[data-mota="abisua"] {
+			background-color: var(--warning-bg);
+			color: var(--warning);
+			border-color: #FCD34D;
+		}
+
+@media (max-width: 960px) {
+	body[data-diseinua="app"] {
+		grid-template-columns: 1fr;
+	}
+
+		body[data-diseinua="app"] > aside {
+			position: fixed;
+			left: 0;
+			top: 0;
+			transform: translateX(-100%);
+			transition: transform 0.2s ease;
+			box-shadow: var(--shadow-md);
+		}
+
+		body[data-diseinua="app"] > aside[data-irekita="true"] {
+			transform: translateX(0);
+		}
+
+		body[data-diseinua="app"] > div > header {
+			padding: 0.75rem 1rem;
+		}
+
+			body[data-diseinua="app"] > div > header > div > button {
+				display: inline-flex;
+			}
+
+		body[data-diseinua="app"] > div > main {
+			padding: 1rem;
+		}
+}

@@ -1,0 +1,25 @@
+{
+  "name": "Galdutakoak · Bermeoko Udala",
+  "short_name": "Galdutakoak",
+  "description": "Bermeoko Udaleko objektu galduen kudeaketa-sistema (PWA Offline)",
+  "start_url": "/panela",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F4F6F9",
+  "theme_color": "#3457D5",
+  "lang": "eu",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

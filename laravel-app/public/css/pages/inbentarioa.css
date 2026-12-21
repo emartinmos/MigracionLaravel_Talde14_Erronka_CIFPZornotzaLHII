@@ -1,0 +1,45 @@
+/* =========================================================================
+ * INBENTARIOA ETA GALDU DABENAK — IRAGAZKI BARRA ETA EKINTZAK
+ * ========================================================================= */
+section[data-orria="inbentarioa"] > section[data-txartela] > form[data-iragazkia] {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	flex-wrap: wrap;
+	margin-bottom: 1rem;
+}
+
+	section[data-orria="inbentarioa"] > section[data-txartela] > form[data-iragazkia] > input[type="search"],
+	section[data-orria="inbentarioa"] > section[data-txartela] > form[data-iragazkia] > input[type="date"],
+	section[data-orria="inbentarioa"] > section[data-txartela] > form[data-iragazkia] > select {
+		padding: 0.5rem 0.75rem;
+		border: 1px solid var(--border-strong);
+		border-radius: var(--radius-sm);
+		background-color: var(--surface);
+		font-size: 0.88rem;
+	}
+
+	section[data-orria="inbentarioa"] > section[data-txartela] > form[data-iragazkia] > input[type="search"] {
+		flex: 1;
+		min-width: 220px;
+	}
+
+	section[data-orria="inbentarioa"] > section[data-txartela] > form[data-iragazkia] > label {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		font-size: 0.88rem;
+		font-weight: 600;
+		color: var(--text-body);
+		cursor: pointer;
+	}
+
+		section[data-orria="inbentarioa"] > section[data-txartela] > form[data-iragazkia] > label > input[type="checkbox"] {
+			accent-color: var(--primary);
+		}
+
+		section[data-orria="inbentarioa"] > section[data-txartela] > form[data-iragazkia] > label > input[type="date"] {
+			padding: 0.4rem 0.6rem;
+			border: 1px solid var(--border-strong);
+			border-radius: var(--radius-sm);
+		}

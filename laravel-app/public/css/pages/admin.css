@@ -1,0 +1,99 @@
+/* =========================================================================
+ * ADMINISTRAZIO ORRIAK — EGOERA KAXA ETA KATEGORIA TXARTELAK
+ * ========================================================================= */
+section[data-orria="admin"] > div[data-sarea="admin-panela"] {
+	display: grid;
+	grid-template-columns: 1.2fr 1fr;
+	gap: 1.25rem;
+	align-items: start;
+}
+
+	section[data-orria="admin"] > div[data-sarea="admin-panela"] > section[data-txartela] > dl {
+		margin: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 0.85rem;
+	}
+
+		section[data-orria="admin"] > div[data-sarea="admin-panela"] > section[data-txartela] > dl > div {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 1rem;
+			padding: 0.7rem 0.9rem;
+			background-color: var(--surface-alt);
+			border: 1px solid var(--border);
+			border-radius: var(--radius-sm);
+		}
+
+			section[data-orria="admin"] > div[data-sarea="admin-panela"] > section[data-txartela] > dl > div > dt {
+				font-size: 0.88rem;
+				font-weight: 600;
+				color: var(--text-body);
+			}
+
+			section[data-orria="admin"] > div[data-sarea="admin-panela"] > section[data-txartela] > dl > div > dd {
+				margin: 0;
+				font-size: 0.9rem;
+				font-weight: 700;
+			}
+
+	section[data-orria="admin"] > div[data-sarea="admin-panela"] > section[data-txartela] > menu[data-lasterbideak] {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.75rem;
+	}
+
+		section[data-orria="admin"] > div[data-sarea="admin-panela"] > section[data-txartela] > menu[data-lasterbideak] > a,
+		section[data-orria="admin"] > div[data-sarea="admin-panela"] > section[data-txartela] > menu[data-lasterbideak] > form > button {
+			width: 100%;
+			padding: 0.75rem 1rem;
+		}
+
+section[data-orria="admin"] > div[data-sarea="kategoriak"] {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+	gap: 1rem;
+}
+
+	section[data-orria="admin"] > div[data-sarea="kategoriak"] > article {
+		background-color: var(--surface);
+		border: 1px solid var(--border);
+		border-radius: var(--radius-md);
+		padding: 1rem 1.15rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.85rem;
+		box-shadow: var(--shadow-sm);
+	}
+
+		section[data-orria="admin"] > div[data-sarea="kategoriak"] > article > header {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 0.5rem;
+		}
+
+			section[data-orria="admin"] > div[data-sarea="kategoriak"] > article > header > h3 {
+				margin: 0;
+				font-size: 1rem;
+				color: var(--text-main);
+			}
+
+		section[data-orria="admin"] > div[data-sarea="kategoriak"] > article > footer {
+			display: flex;
+			align-items: center;
+			justify-content: flex-end;
+			gap: 0.5rem;
+			padding-top: 0.65rem;
+			border-top: 1px solid var(--border);
+		}
+
+@media (max-width: 960px) {
+	section[data-orria="admin"] > div[data-sarea="admin-panela"] {
+		grid-template-columns: 1fr;
+	}
+}

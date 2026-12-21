@@ -1,0 +1,32 @@
+/* =========================================================================
+ * PANELA ORRIA — HASIERAKO AGURRA ETA 2 ZUTABEKO TAULAK
+ * ========================================================================= */
+section[data-orria="panela"] > header {
+	margin-bottom: 1.25rem;
+}
+
+	section[data-orria="panela"] > header > h2 {
+		margin: 0;
+		font-size: 1.45rem;
+		font-weight: 800;
+		color: var(--text-main);
+	}
+
+	section[data-orria="panela"] > header > p {
+		margin: 0.2rem 0 0;
+		font-size: 0.9rem;
+		color: var(--text-muted);
+	}
+
+section[data-orria="panela"] > div[data-sarea="bi-zutabe"] {
+	display: grid;
+	grid-template-columns: 1.65fr 1fr;
+	gap: 1.25rem;
+	align-items: start;
+}
+
+@media (max-width: 1024px) {
+	section[data-orria="panela"] > div[data-sarea="bi-zutabe"] {
+		grid-template-columns: 1fr;
+	}
+}

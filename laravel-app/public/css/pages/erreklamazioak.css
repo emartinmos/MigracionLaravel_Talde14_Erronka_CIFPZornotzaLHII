@@ -1,0 +1,150 @@
+/* =========================================================================
+ * ERREKLAMAZIOAK — MAISU-XEHETASUN DISEINUA ETA BAT-ETORTZEAK
+ * ========================================================================= */
+section[data-orria="erreklamazioak"] > header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	flex-wrap: wrap;
+	margin-bottom: 1rem;
+}
+
+	section[data-orria="erreklamazioak"] > header > nav {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		flex-wrap: wrap;
+	}
+
+		section[data-orria="erreklamazioak"] > header > nav > button {
+			padding: 0.45rem 0.95rem;
+			border-radius: 999px;
+			border: 1px solid var(--border-strong);
+			background-color: var(--surface);
+			color: var(--text-body);
+			font-size: 0.86rem;
+			font-weight: 600;
+			cursor: pointer;
+		}
+
+		section[data-orria="erreklamazioak"] > header > nav > button[aria-pressed="true"] {
+			background-color: var(--primary);
+			color: var(--text-inverse);
+			border-color: var(--primary);
+		}
+
+section[data-orria="erreklamazioak"] > div[data-banaketa="maisu-xehetasun"] {
+	display: grid;
+	grid-template-columns: 360px 1fr;
+	gap: 1.25rem;
+	align-items: start;
+}
+
+	section[data-orria="erreklamazioak"] > div[data-banaketa="maisu-xehetasun"] > aside {
+		display: flex;
+		flex-direction: column;
+		gap: 0.65rem;
+		max-height: calc(100vh - 210px);
+		overflow-y: auto;
+	}
+
+		section[data-orria="erreklamazioak"] > div[data-banaketa="maisu-xehetasun"] > aside > article {
+			background-color: var(--surface);
+			border: 1px solid var(--border);
+			border-radius: var(--radius-md);
+			padding: 0.9rem 1rem;
+			cursor: pointer;
+			transition: border-color 0.15s ease, box-shadow 0.15s ease;
+		}
+
+		section[data-orria="erreklamazioak"] > div[data-banaketa="maisu-xehetasun"] > aside > article:hover {
+			border-color: var(--primary);
+		}
+
+		section[data-orria="erreklamazioak"] > div[data-banaketa="maisu-xehetasun"] > aside > article[aria-selected="true"] {
+			border-color: var(--primary);
+			background-color: var(--primary-soft);
+			box-shadow: var(--shadow-sm);
+		}
+
+			section[data-orria="erreklamazioak"] > div[data-banaketa="maisu-xehetasun"] > aside > article > header {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 0.5rem;
+				margin-bottom: 0.35rem;
+			}
+
+				section[data-orria="erreklamazioak"] > div[data-banaketa="maisu-xehetasun"] > aside > article > header > strong {
+					font-size: 0.9rem;
+					color: var(--text-main);
+				}
+
+			section[data-orria="erreklamazioak"] > div[data-banaketa="maisu-xehetasun"] > aside > article > p {
+				margin: 0.2rem 0 0;
+				font-size: 0.84rem;
+				color: var(--text-muted);
+				display: -webkit-box;
+				-webkit-line-clamp: 2;
+				-webkit-box-orient: vertical;
+				overflow: hidden;
+			}
+
+	section[data-orria="erreklamazioak"] > div[data-banaketa="maisu-xehetasun"] > section[data-txartela] > dl {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.75rem 1.25rem;
+		margin: 0 0 1.25rem;
+	}
+
+		section[data-orria="erreklamazioak"] > div[data-banaketa="maisu-xehetasun"] > section[data-txartela] > dl > div > dt {
+			font-size: 0.75rem;
+			font-weight: 700;
+			text-transform: uppercase;
+			color: var(--text-muted);
+		}
+
+		section[data-orria="erreklamazioak"] > div[data-banaketa="maisu-xehetasun"] > section[data-txartela] > dl > div > dd {
+			margin: 0.15rem 0 0;
+			font-size: 0.92rem;
+			color: var(--text-main);
+		}
+
+	section[data-orria="erreklamazioak"] > div[data-banaketa="maisu-xehetasun"] > section[data-txartela] > section[data-bat-etortzeak] {
+		margin-top: 1.25rem;
+		padding-top: 1rem;
+		border-top: 1px solid var(--border);
+	}
+
+		section[data-orria="erreklamazioak"] > div[data-banaketa="maisu-xehetasun"] > section[data-txartela] > section[data-bat-etortzeak] > h3 {
+			margin: 0 0 0.75rem;
+			font-size: 0.95rem;
+			color: var(--primary);
+		}
+
+		section[data-orria="erreklamazioak"] > div[data-banaketa="maisu-xehetasun"] > section[data-txartela] > section[data-bat-etortzeak] > ul {
+			margin: 0;
+			padding: 0;
+			list-style: none;
+			display: flex;
+			flex-direction: column;
+			gap: 0.6rem;
+		}
+
+			section[data-orria="erreklamazioak"] > div[data-banaketa="maisu-xehetasun"] > section[data-txartela] > section[data-bat-etortzeak] > ul > li {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 1rem;
+				padding: 0.75rem 0.9rem;
+				border: 1px solid var(--border);
+				border-radius: var(--radius-sm);
+				background-color: var(--surface-alt);
+			}
+
+@media (max-width: 960px) {
+	section[data-orria="erreklamazioak"] > div[data-banaketa="maisu-xehetasun"] {
+		grid-template-columns: 1fr;
+	}
+}

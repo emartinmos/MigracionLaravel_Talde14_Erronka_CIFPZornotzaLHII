@@ -1,5 +1,5 @@
 services:
-  # 1. DATU BASEA
+  # 1. DATU BASEA (MariaDB 11 — 100% intacta)
   db:
     image: mariadb:11
     container_name: erronka_db
@@ -20,36 +20,62 @@ services:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 5s
       timeout: 5s
-      retries: 5
+      retries: 10
 
-  # 2. JAVA APLIKAZIOA (JavaFX noVNC bidez - http://localhost:6080/vnc.html)
-  java-app:
-    build: ./java-app
-    container_name: erronka_desktop
+  # 2. BACK-OFFICE LARAVEL 12 (PHP 8.3-FPM)
+  laravel-app:
+    build:
+      context: .
+      dockerfile: laravel-app/Dockerfile
+    container_name: erronka_laravel
+    restart: unless-stopped
+    working_dir: /var/www/html
     environment:
-      - DB_URL=${DB_URL}
-      - DB_USER=${DB_USER}
-      - DB_PASS=${DB_PASS}
-      - EXPORT_BIDEA=${EXPORT_BIDEA}
-      - IRUDIAK_BIDEA=${IRUDIAK_BIDEA}
-      - OFFLINE_DATA_PATH=/app/partekatutako_datuak
-    ports:
-      - "6080:6080"
+      - DB_CONNECTION=mariadb
+      - DB_HOST=db
+      - DB_PORT=3306
+      - DB_DATABASE=erronka_galduak
+      - DB_USERNAME=admin
+      - DB_PASSWORD=admin123
+      - SHARED_DATA_PATH=/var/www/shared/partekatutako_datuak
+      - ITEM_IMAGES_PATH=/var/www/shared/artikulu_irudiak
+      - SHARED_LOGS_PATH=/var/www/shared/logs
+      - XSD_SCHEMA_PATH=/var/www/shared/xsd/artikuluak.xsd
     volumes:
-      - ./partekatutako_datuak:/app/partekatutako_datuak
-      - ./artikulu_irudiak:/app/artikulu_irudiak
-      - ./logs:/root/erronka-bermeo/logs
+      - ./laravel-app:/var/www/html
+      - laravel_vendor:/var/www/html/vendor
+      - ./partekatutako_datuak:/var/www/shared/partekatutako_datuak
+      - ./artikulu_irudiak:/var/www/shared/artikulu_irudiak
+      - ./logs:/var/www/shared/logs
+      - ./frontend/xsd:/var/www/shared/xsd:ro
+      - ./db/init:/var/www/shared/db-init:ro
     networks:
       - erronka-net
     depends_on:
       db:
         condition: service_healthy
-        
 
-  # 3. WEBGUNEA
+  # 3. BACK-OFFICE WEB (Nginx :8080 -> Laravel)
+  laravel-web:
+    image: nginx:alpine
+    container_name: erronka_backoffice
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    volumes:
+      - ./laravel-app/public:/var/www/html/public:ro
+      - ./docker/nginx/backoffice.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./artikulu_irudiak:/var/www/shared/artikulu_irudiak:ro
+    networks:
+      - erronka-net
+    depends_on:
+      - laravel-app
+
+  # 4. ATARI HERRITARRA (Portal ciudadano estatico — intacto en :8000)
   web:
     image: nginx:alpine
     container_name: erronka_web
+    restart: unless-stopped
     ports:
       - "8000:80"
     volumes:
@@ -61,7 +87,7 @@ services:
     depends_on:
       - db
 
-  # 4. ADMINER
+  # 5. ADMINER (:8081)
   adminer:
     image: adminer:latest
     container_name: erronka_adminer
@@ -81,3 +107,4 @@ networks:
 
 volumes:
   db_data:
+  laravel_vendor:

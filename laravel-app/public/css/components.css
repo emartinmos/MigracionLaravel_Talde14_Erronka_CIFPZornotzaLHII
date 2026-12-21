@@ -1,0 +1,498 @@
+/* =========================================================================
+ * OSAGAI BERRERABILGARRIAK — TXARTELAK, TAULAK, INPRIMAKIAK, BOTOIAK, MODALA
+ * ========================================================================= */
+
+/* --- 1. TXARTELAK ETA GOIBURUAK --- */
+section[data-txartela] {
+	background-color: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-md);
+	padding: 1.25rem;
+	box-shadow: var(--shadow-sm);
+}
+
+	section[data-txartela] > header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		flex-wrap: wrap;
+		margin-bottom: 1rem;
+		padding-bottom: 0.75rem;
+		border-bottom: 1px solid var(--border);
+	}
+
+		section[data-txartela] > header > div > h2 {
+			margin: 0;
+			font-size: 1.05rem;
+			font-weight: 700;
+			color: var(--text-main);
+		}
+
+		section[data-txartela] > header > div > p {
+			margin: 0.2rem 0 0;
+			font-size: 0.85rem;
+			color: var(--text-muted);
+		}
+
+		section[data-txartela] > header > h2 {
+			margin: 0;
+			font-size: 1.05rem;
+			font-weight: 700;
+		}
+
+		section[data-txartela] > header > menu {
+			display: flex;
+			align-items: center;
+			gap: 0.5rem;
+			flex-wrap: wrap;
+			margin: 0;
+			padding: 0;
+			list-style: none;
+		}
+
+/* --- 2. KPI TXARTELAK --- */
+section[data-blokea="kpi"] {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 1rem;
+	margin-bottom: 1.25rem;
+}
+
+	section[data-blokea="kpi"] > article {
+		background-color: var(--surface);
+		border: 1px solid var(--border);
+		border-radius: var(--radius-md);
+		padding: 1.15rem 1.25rem;
+		box-shadow: var(--shadow-sm);
+		border-top: 3px solid var(--primary);
+	}
+
+	section[data-blokea="kpi"] > article[data-kolorea="abisua"] {
+		border-top-color: #D97706;
+	}
+
+	section[data-blokea="kpi"] > article[data-kolorea="arriskua"] {
+		border-top-color: #DC2626;
+	}
+
+	section[data-blokea="kpi"] > article[data-kolorea="arrakasta"] {
+		border-top-color: #16A34A;
+	}
+
+		section[data-blokea="kpi"] > article > h3 {
+			margin: 0;
+			font-size: 0.74rem;
+			font-weight: 700;
+			letter-spacing: 0.05em;
+			text-transform: uppercase;
+			color: var(--text-muted);
+		}
+
+		section[data-blokea="kpi"] > article > strong {
+			display: block;
+			margin-top: 0.45rem;
+			font-size: 2rem;
+			font-weight: 800;
+			color: var(--text-main);
+			line-height: 1.1;
+		}
+
+/* --- 3. BOTOIAK --- */
+button[data-botoia],
+a[data-botoia] {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.45rem;
+	padding: 0.55rem 1rem;
+	border-radius: var(--radius-sm);
+	border: 1px solid transparent;
+	font-size: 0.88rem;
+	font-weight: 600;
+	cursor: pointer;
+	transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+	white-space: nowrap;
+}
+
+button[data-botoia="nagusia"],
+a[data-botoia="nagusia"] {
+	background-color: var(--primary);
+	color: var(--text-inverse);
+}
+
+button[data-botoia="nagusia"]:hover,
+a[data-botoia="nagusia"]:hover {
+	background-color: var(--primary-hover);
+}
+
+button[data-botoia="bigarrena"],
+a[data-botoia="bigarrena"] {
+	background-color: var(--surface);
+	color: var(--text-body);
+	border-color: var(--border-strong);
+}
+
+button[data-botoia="bigarrena"]:hover,
+a[data-botoia="bigarrena"]:hover {
+	background-color: var(--surface-alt);
+	border-color: var(--primary);
+	color: var(--primary);
+}
+
+button[data-botoia="arrakasta"],
+a[data-botoia="arrakasta"] {
+	background-color: var(--success);
+	color: var(--text-inverse);
+}
+
+button[data-botoia="arriskua"],
+a[data-botoia="arriskua"] {
+	background-color: var(--surface);
+	color: var(--danger);
+	border-color: #FCA5A5;
+}
+
+button[data-botoia="arriskua"]:hover,
+a[data-botoia="arriskua"]:hover {
+	background-color: var(--danger-bg);
+}
+
+button[data-botoia]:disabled,
+a[data-botoia][aria-disabled="true"] {
+	opacity: 0.45;
+	cursor: not-allowed;
+	pointer-events: none;
+}
+
+/* --- 4. TAULAK --- */
+div[data-taula] {
+	width: 100%;
+	overflow-x: auto;
+}
+
+	div[data-taula] > table {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 0.88rem;
+	}
+
+		div[data-taula] > table > thead > tr {
+			background-color: var(--surface-alt);
+			border-bottom: 1px solid var(--border);
+		}
+
+			div[data-taula] > table > thead > tr > th {
+				padding: 0.7rem 0.85rem;
+				text-align: left;
+				font-size: 0.74rem;
+				font-weight: 700;
+				letter-spacing: 0.04em;
+				text-transform: uppercase;
+				color: var(--text-muted);
+				white-space: nowrap;
+			}
+
+		div[data-taula] > table > tbody > tr {
+			border-bottom: 1px solid var(--border);
+			transition: background-color 0.12s ease;
+		}
+
+		div[data-taula] > table > tbody > tr:hover {
+			background-color: #F8FAFF;
+		}
+
+			div[data-taula] > table > tbody > tr > td {
+				padding: 0.72rem 0.85rem;
+				color: var(--text-body);
+				vertical-align: middle;
+			}
+
+				div[data-taula] > table > tbody > tr > td > strong {
+					color: var(--text-main);
+					white-space: nowrap;
+				}
+
+				div[data-taula] > table > tbody > tr > td > menu {
+					display: flex;
+					align-items: center;
+					gap: 0.4rem;
+					margin: 0;
+					padding: 0;
+					list-style: none;
+					flex-wrap: wrap;
+				}
+
+					div[data-taula] > table > tbody > tr > td > menu > a,
+					div[data-taula] > table > tbody > tr > td > menu > button,
+					div[data-taula] > table > tbody > tr > td > menu > form > button {
+						padding: 0.32rem 0.65rem;
+						font-size: 0.8rem;
+					}
+
+/* --- 5. EGOERA-ETIKETAK (BADGES) --- */
+span[data-egoera] {
+	display: inline-flex;
+	align-items: center;
+	padding: 0.22rem 0.6rem;
+	border-radius: 999px;
+	font-size: 0.76rem;
+	font-weight: 700;
+	white-space: nowrap;
+}
+
+span[data-egoera="aurkitua"],
+span[data-egoera="irekita"],
+span[data-egoera="aktibo"] {
+	background-color: var(--info-bg);
+	color: var(--info);
+}
+
+span[data-egoera="bueltatua"],
+span[data-egoera="ebatzita"],
+span[data-egoera="arrakasta"] {
+	background-color: var(--success-bg);
+	color: var(--success);
+}
+
+span[data-egoera="iraungita"],
+span[data-egoera="baztertuta"],
+span[data-egoera="errorea"] {
+	background-color: var(--danger-bg);
+	color: var(--danger);
+}
+
+span[data-egoera="artxibatua"],
+span[data-egoera="neutroa"] {
+	background-color: var(--neutral-bg);
+	color: var(--neutral);
+}
+
+/* --- 6. INPRIMAKIAK --- */
+form[data-inprimakia] {
+	display: flex;
+	flex-direction: column;
+	gap: 1.25rem;
+}
+
+	form[data-inprimakia] > fieldset {
+		margin: 0;
+		padding: 1.15rem 1.25rem;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-md);
+		background-color: var(--surface);
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1rem;
+	}
+
+	form[data-inprimakia] > fieldset[data-zutabeak="1"] {
+		grid-template-columns: 1fr;
+	}
+
+		form[data-inprimakia] > fieldset > legend {
+			padding: 0 0.45rem;
+			font-size: 0.86rem;
+			font-weight: 700;
+			color: var(--primary);
+			text-transform: uppercase;
+			letter-spacing: 0.04em;
+		}
+
+		form[data-inprimakia] > fieldset > p[data-zabalera="osoa"] {
+			grid-column: 1 / -1;
+			margin: 0;
+			font-size: 0.84rem;
+			color: var(--text-muted);
+		}
+
+		form[data-inprimakia] > fieldset > label {
+			display: flex;
+			flex-direction: column;
+			gap: 0.35rem;
+			font-size: 0.85rem;
+			font-weight: 600;
+			color: var(--text-body);
+		}
+
+		form[data-inprimakia] > fieldset > label[data-zabalera="osoa"] {
+			grid-column: 1 / -1;
+		}
+
+		form[data-inprimakia] > fieldset > label[data-lerroa="horizontal"] {
+			flex-direction: row;
+			align-items: center;
+			gap: 0.55rem;
+			cursor: pointer;
+		}
+
+			form[data-inprimakia] > fieldset > label > input,
+			form[data-inprimakia] > fieldset > label > select,
+			form[data-inprimakia] > fieldset > label > textarea {
+				width: 100%;
+				padding: 0.58rem 0.78rem;
+				border: 1px solid var(--border-strong);
+				border-radius: var(--radius-sm);
+				background-color: var(--surface);
+				color: var(--text-main);
+				font-size: 0.9rem;
+				font-weight: 400;
+			}
+
+			form[data-inprimakia] > fieldset > label > input[type="checkbox"],
+			form[data-inprimakia] > fieldset > label > input[type="radio"] {
+				width: auto;
+				padding: 0;
+				accent-color: var(--primary);
+			}
+
+			form[data-inprimakia] > fieldset > label > input:focus,
+			form[data-inprimakia] > fieldset > label > select:focus,
+			form[data-inprimakia] > fieldset > label > textarea:focus {
+				outline: none;
+				border-color: var(--primary);
+				box-shadow: 0 0 0 3px rgba(52, 87, 213, 0.14);
+			}
+
+			form[data-inprimakia] > fieldset > label > textarea {
+				min-height: 92px;
+				resize: vertical;
+			}
+
+			form[data-inprimakia] > fieldset > label > small {
+				font-size: 0.78rem;
+				font-weight: 400;
+				color: var(--text-muted);
+			}
+
+	form[data-inprimakia] > footer {
+		display: flex;
+		align-items: center;
+		justify-content: flex-end;
+		gap: 0.75rem;
+		padding-top: 0.5rem;
+	}
+
+/* --- 7. ERRORE ETA ABISU KAXAK --- */
+section[role="alert"] {
+	padding: 0.9rem 1.1rem;
+	border-radius: var(--radius-md);
+	margin-bottom: 1rem;
+	border: 1px solid #FCA5A5;
+	background-color: var(--danger-bg);
+	color: var(--danger);
+	font-size: 0.88rem;
+}
+
+section[role="alert"][data-mota="abisua"] {
+	border-color: #FCD34D;
+	background-color: var(--warning-bg);
+	color: var(--warning);
+}
+
+	section[role="alert"] > strong {
+		display: block;
+		margin-bottom: 0.3rem;
+	}
+
+	section[role="alert"] > ul {
+		margin: 0.25rem 0 0;
+		padding-left: 1.25rem;
+	}
+
+/* --- 8. MODALAK (DIALOG) --- */
+dialog[data-modala] {
+	padding: 0;
+	border: 0;
+	border-radius: var(--radius-lg);
+	background: transparent;
+	max-width: 600px;
+	width: calc(100% - 2rem);
+	box-shadow: var(--shadow-md);
+}
+
+dialog[data-modala]::backdrop {
+	background-color: rgba(17, 24, 39, 0.55);
+	backdrop-filter: blur(2px);
+}
+
+	dialog[data-modala] > article {
+		background-color: var(--surface);
+		border-radius: var(--radius-lg);
+		overflow: hidden;
+		border: 1px solid var(--border);
+	}
+
+		dialog[data-modala] > article > header {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			padding: 1rem 1.25rem;
+			border-bottom: 1px solid var(--border);
+		}
+
+			dialog[data-modala] > article > header > h3 {
+				margin: 0;
+				font-size: 1.05rem;
+			}
+
+			dialog[data-modala] > article > header > button {
+				border: 0;
+				background: transparent;
+				font-size: 1.25rem;
+				cursor: pointer;
+				color: var(--text-muted);
+			}
+
+		dialog[data-modala] > article > div {
+			padding: 1.25rem;
+			max-height: 75vh;
+			overflow-y: auto;
+		}
+
+			dialog[data-modala] > article > div > figure {
+				margin: 0;
+				display: flex;
+				flex-direction: column;
+				gap: 0.75rem;
+				align-items: center;
+			}
+
+				dialog[data-modala] > article > div > figure > img {
+					max-width: 100%;
+					max-height: 420px;
+					border-radius: var(--radius-md);
+					border: 1px solid var(--border);
+					object-fit: contain;
+				}
+
+				dialog[data-modala] > article > div > figure > figcaption {
+					font-size: 0.9rem;
+					color: var(--text-body);
+					text-align: center;
+				}
+
+		dialog[data-modala] > article > footer {
+			display: flex;
+			justify-content: flex-end;
+			gap: 0.65rem;
+			padding: 0.9rem 1.25rem;
+			border-top: 1px solid var(--border);
+			background-color: var(--surface-alt);
+		}
+
+@media (max-width: 960px) {
+	section[data-blokea="kpi"] {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	form[data-inprimakia] > fieldset {
+		grid-template-columns: 1fr;
+	}
+}
+
+@media (max-width: 560px) {
+	section[data-blokea="kpi"] {
+		grid-template-columns: 1fr;
+	}
+}

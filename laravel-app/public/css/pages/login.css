@@ -1,0 +1,143 @@
+/* =========================================================================
+ * LOGIN ORRIA — EGITURA PIRAMIDALA
+ * ========================================================================= */
+body[data-diseinua="login"] {
+	min-height: 100vh;
+	display: grid;
+	place-items: center;
+	padding: 1.5rem;
+	background: linear-gradient(135deg, #EEF2FF 0%, #F4F6F9 55%, #E0E7FF 100%);
+}
+
+	body[data-diseinua="login"] > main {
+		width: 100%;
+		max-width: 860px;
+		display: grid;
+		grid-template-columns: 1fr 1.15fr;
+		background-color: var(--surface);
+		border-radius: var(--radius-lg);
+		overflow: hidden;
+		box-shadow: var(--shadow-md);
+		border: 1px solid var(--border);
+	}
+
+		body[data-diseinua="login"] > main > aside {
+			background-color: var(--primary);
+			color: var(--text-inverse);
+			padding: 2.5rem 2rem;
+			display: flex;
+			flex-direction: column;
+			justify-content: center;
+			align-items: center;
+			text-align: center;
+			gap: 1rem;
+		}
+
+			body[data-diseinua="login"] > main > aside > img {
+				width: 112px;
+				height: 112px;
+				object-fit: contain;
+				background-color: var(--surface);
+				padding: 0.65rem;
+				border-radius: var(--radius-md);
+			}
+
+			body[data-diseinua="login"] > main > aside > h1 {
+				margin: 0;
+				font-size: 1.4rem;
+				line-height: 1.25;
+			}
+
+			body[data-diseinua="login"] > main > aside > p {
+				margin: 0;
+				font-size: 0.92rem;
+				opacity: 0.9;
+			}
+
+			body[data-diseinua="login"] > main > aside > small {
+				margin-top: auto;
+				font-size: 0.78rem;
+				opacity: 0.75;
+			}
+
+		body[data-diseinua="login"] > main > section {
+			padding: 2.5rem 2.25rem;
+			display: flex;
+			flex-direction: column;
+			justify-content: center;
+			gap: 1.25rem;
+		}
+
+			body[data-diseinua="login"] > main > section > header > h2 {
+				margin: 0;
+				font-size: 1.5rem;
+				color: var(--text-main);
+			}
+
+			body[data-diseinua="login"] > main > section > header > p {
+				margin: 0.25rem 0 0;
+				font-size: 0.9rem;
+				color: var(--text-muted);
+			}
+
+			body[data-diseinua="login"] > main > section > form {
+				display: flex;
+				flex-direction: column;
+				gap: 1rem;
+			}
+
+				body[data-diseinua="login"] > main > section > form > label {
+					display: flex;
+					flex-direction: column;
+					gap: 0.35rem;
+					font-size: 0.86rem;
+					font-weight: 600;
+					color: var(--text-body);
+				}
+
+					body[data-diseinua="login"] > main > section > form > label > input {
+						width: 100%;
+						padding: 0.65rem 0.85rem;
+						border: 1px solid var(--border-strong);
+						border-radius: var(--radius-sm);
+						font-size: 0.95rem;
+					}
+
+					body[data-diseinua="login"] > main > section > form > label > input:focus {
+						outline: none;
+						border-color: var(--primary);
+						box-shadow: 0 0 0 3px rgba(52, 87, 213, 0.14);
+					}
+
+				body[data-diseinua="login"] > main > section > form > button {
+					margin-top: 0.35rem;
+					padding: 0.72rem 1rem;
+					width: 100%;
+				}
+
+			body[data-diseinua="login"] > main > section > footer {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				font-size: 0.84rem;
+				color: var(--text-muted);
+			}
+
+				body[data-diseinua="login"] > main > section > footer > button {
+					border: 0;
+					background: transparent;
+					color: var(--primary);
+					font-weight: 600;
+					cursor: pointer;
+					padding: 0;
+				}
+
+				body[data-diseinua="login"] > main > section > footer > button:hover {
+					text-decoration: underline;
+				}
+
+@media (max-width: 720px) {
+	body[data-diseinua="login"] > main {
+		grid-template-columns: 1fr;
+	}
+}

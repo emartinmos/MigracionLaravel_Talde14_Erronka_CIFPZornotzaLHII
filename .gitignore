@@ -47,3 +47,17 @@ java-app/installer/*
 java-app/installer/artikulu_irudiak
 java-app/installer/Galdutakoak
 java-app/installer/partekatutako_datuak
+
+# Laravel
+laravel-app/vendor/
+laravel-app/node_modules/
+laravel-app/.env
+laravel-app/storage/*.key
+laravel-app/storage/framework/cache/data/*
+laravel-app/storage/framework/sessions/*
+laravel-app/storage/framework/views/*
+laravel-app/storage/logs/*.log
+laravel-app/bootstrap/cache/*.php
+!laravel-app/bootstrap/cache/.gitignore
+partekatutako_datuak/sinadurak/*
+!partekatutako_datuak/sinadurak/.gitkeep
