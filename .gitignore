@@ -52,6 +52,7 @@ java-app/installer/partekatutako_datuak
 laravel-app/vendor/
 laravel-app/node_modules/
 laravel-app/.env
+laravel-app/.phpunit.result.cache
 laravel-app/storage/*.key
 laravel-app/storage/framework/cache/data/*
 laravel-app/storage/framework/sessions/*
