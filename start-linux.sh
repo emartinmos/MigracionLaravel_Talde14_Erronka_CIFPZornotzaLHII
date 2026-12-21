@@ -1,12 +1,12 @@
 #!/bin/bash
 # ===========================================
-# ERRONKA - Linux abiarazlea
+# ERRONKA - Linux abiarazlea (Laravel 12)
 # ===========================================
 set -e
 
 echo ""
 echo "=========================================="
-echo "  ERRONKA - Bermeoko Udala"
+echo "  ERRONKA - Bermeoko Udala (Laravel PWA)"
 echo "=========================================="
 echo ""
 
@@ -21,16 +21,15 @@ echo ""
 echo "=========================================="
 echo "  PRESTATUTA!"
 echo ""
-echo "  Web portala:    http://localhost:8000"
-echo "  Adminer (BD):   http://localhost:8081"
-echo "                  Server:   db"
-echo "                  User:     admin"
-echo "                  Pass:     admin123"
-echo "                  DB:       erronka_galduak"
+echo "  Back-office (PWA): http://localhost:8080"
+echo "  Web portala:       http://localhost:8000"
+echo "  Adminer (BD):      http://localhost:8081"
+echo "                     Server:   db"
+echo "                     User:     admin"
+echo "                     Pass:     admin123"
+echo "                     DB:       erronka_galduak"
 echo ""
-echo "  JavaFX app:     http://localhost:6080/vnc.html?autoconnect=1&resize=scale"
-echo "                  (10-15s itxaron)"
-echo ""
-echo "  Logak:          docker compose logs -f java-app"
-echo "  Geldiarazteko:  ./stop-linux.sh"
+echo "  Logak:             docker compose logs -f laravel-app"
+echo "  Testak:            docker compose exec laravel-app php artisan test"
+echo "  Geldiarazteko:     ./stop-linux.sh"
 echo "=========================================="

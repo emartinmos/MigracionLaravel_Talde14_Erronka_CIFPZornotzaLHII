@@ -1,491 +1,80 @@
-# ERRONKA · Bermeoko Udala
+# ERRONKA · Bermeoko Udala (Laravel 12 + PWA Offline)
+
 ## Galduen eta aurkituen kudeaketa-sistema
 
-> Ekosistema osoa edukiontzietan: datu-basea, JavaFX aplikazioa eta web atari publikoa.  
-> Komando bakar batekin abiarazten da: `git clone [url] && docker compose up -d`
+Bermeoko Udaleko objektu galduen back-office aplikazioaren **PHP / Laravel 12** bertsioa (jatorrizko JavaFX aplikaziotik migratua; jatorrizko bertsioa `main` adarrean gordeta dago).
 
 ---
 
-## Aurkibidea
+## Ezaugarri nagusiak
 
-1. [Proiektuaren deskripzioa](#proiektuaren-deskripzioa)
-2. [Arkitektura](#arkitektura)
-3. [Aurretiko eskakizunak](#aurretiko-eskakizunak)
-4. [Abiaraztea Linux-en](#abiaraztea-linux-en)
-5. [Abiaraztea Windows-en](#abiaraztea-windows-en)
-6. [JavaFX aplikazioa natiboa sortu](#javafx-aplikazioa-natiboa-sortu)
-7. [Sarbideak eta kredentzialak](#sarbideak-eta-kredentzialak)
-8. [Erabilera arrunta](#erabilera-arrunta)
-9. [Datu-basea](#datu-basea)
-10. [Karpeta-egitura](#karpeta-egitura)
-11. [Errubrika-mapa](#errubrika-mapa)
-12. [Arazoen ebazpena](#arazoen-ebazpena)
-13. [Egileak](#egileak)
-
----
-
-## Proiektuaren deskripzioa
-
-**Erronka** Bermeoko Udalaren galdu eta aurkitutako objektuak kudeatzeko sistema integratua da. Bi sarbide ditu:
-
-- **JavaFX aplikazio bat** langileentzat (back-office): objektuak erregistratu, kokatu, jabeari eman, erreklamazioak balioztatu, bat-etortzeak bilatu, iraungitakoak kudeatu…
-- **Web atari publiko bat** herritarrentzat (front-office): aurkitutako objektuen katalogoa kontsultatu eta galera-erreklamazioak bidali.
-
-Datu-base bat partekatzen dute (MariaDB). JavaFX-ek artikuluen XML-ak esportatzen ditu eta webguneak haiek kontsumitzen ditu.
-
-### Funtzionalitate nagusiak — JavaFX
-
-| Atalean | Zer egiten den |
-|---------|----------------|
-| **Erregistroa** | Artikulu berriak sartu: kategoria, kokalekua, argazkia, aurkitzailearen datuak, iraungikorra/ez |
-| **Inbentarioa** | Artikulu guztiak ikusi + filtratu (izena, kategoria, egoera). Editatu, ezabatu, argazkia ikusi |
-| **Emanaldia** | Artikulua jabeari edo erakundeari entregatu. Sinadura-dokumentua gorde |
-| **Erreklamazioak** | Herritarren galera-erreklamazioak ikusi. Bat-etortze posibleak automatikoki erakutsi |
-| **Galdu dabenak** | Erreklamazio berriak sortu. Filtratutako zerrenda ikusi |
-| **Iraungitakoak** | 2 urteko epea igaro duten artikuluak. Aurkitzaileari edo erakundeari eskaini |
-| **Auditoria** | Ekintza guztien historia. CSV-ra esportatu |
-| **Admin panela** | Langileak, kategoriak, kokalekuak kudeatu. Datu-basearen backup egin |
-| **Offline modua** | DB konexiorik gabe ere funtzionatzen du `store.dat` fitxategiarekin |
-
-### Funtzionalitate nagusiak — Web
-
-- Katalogo responsive-a (mugikorra, tableta, mahaigaina)
-- XML fitxategiak bistaratu (XSD + DTD balioztatuta)
-- XSLT eraldaketa (XML → XHTML)
-- Erreklamazio-formularioa JavaScript balidazioarekin
-- Modu iluna
+- **Back-office Web (Laravel 12 + PHP 8.3-FPM):**
+  - Autentifikazioa **BCrypt** bidez (`LANGILEA` taulako `$2a$` hash-ekin zuzenean bateragarria).
+  - **3 rol bereiztu** (`Administratzailea`, `Langilea`, `Ikuslea`) middleware bidez babestuta.
+  - **CSS natibo piramidala** (Tailwind eta Bootstrap gabe, HTML5 semantikoa, `>` konbinatzaile zuzenak eta tabulazio piramidala) + **Alpine.js** lokalki gordeta.
+  - **Hizkuntza-euskarrria:** Euskera lehenetsita (`lang/eu/`) eta Gaztelania (`lang/es/`) goiburuko hautatzailearekin.
+  - **Kudeaketa operatiboa:** Panela (KPIak), Inbentarioa (iragazkiak, argazki modala, CRUD, XML esportazio/inportazioa XXE babesarekin), Erregistroa (`G-NNN-AA`, +730 eguneko iraungitzea, `Aurkitzailea` eta antzeko erreklamazioen abisu automatikoa), Erreklamazioak (`bilatuBateragarriak` algoritmoa), Emanaldia (`Pertsona`/NAN eta `Erakundea`/IFZ, derrigorrezko sinadura agiria ruta babestuan), Galdu dabenak.
+  - **Administrazio Panela (`/admin`):** Sistemaren egoera eta SQL babes-kopiak, Langileak CRUD, Kategoriak CRUD, Kokalekuak CRUD, Auditoria (+ CSV `;` UTF-8 BOM) eta Iraungitako artikuluen eskaintza (`Aurkitzailea` / `Erakundea`).
+- **Offline modu erreala (PWA + IndexedDB):**
+  - `manifest.json` + Service Worker (`sw.js`) + IndexedDB (`offline-db.js`) + FIFO sinkronizazio-ilara (`offline-sync.js`).
+  - Sare gabe artikuluak (argazkiekin), erreklamazioak eta emanaldiak (sinadurekin `Blob` gisa) gordetzen ditu, eta konexioa itzultzean automatikoki sinkronizatzen ditu `client_uuid` idempotentziarekin.
+- **Atari herritarra (`frontend/`):**
+  - Aldaketarik gabe Nginx-en (`:8000`). Laravel-ek automatikoki eguneratzen du `partekatutako_datuak/artikuluak.xml`, [frontend/xsd/artikuluak.xsd](frontend/xsd/artikuluak.xsd) eskemarekin balioztatuta.
+- **Datu-basea (`MariaDB 11`):**
+  - `db/init/*.sql` jatorrizko 13 taula, 5 trigger, 2 gordetako prozedura eta rolak 100 % bere horretan mantentzen dira.
 
 ---
 
-## Arkitektura
+## Abiarazte azkarra (Docker)
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                  ERRONKA EKOSISTEMA                         │
-└─────────────────────────────────────────────────────────────┘
+Eskakizun bakarra **Docker Desktop** (Windows) edo **Docker + Docker Compose** (Linux) martxan izatea da.
 
-  ┌──────────────────┐         ┌──────────────────┐
-  │   JavaFX App     │         │   Web Portala    │
-  │  (Langileak)     │         │  (Herritarrak)   │
-  │  Port: 6080(VNC) │         │   Port: 8000     │
-  └────────┬─────────┘         └────────┬─────────┘
-           │                            │
-           │      ┌──────────────┐      │
-           └─────►│   MariaDB    │◄─────┘
-                  │  Port: 3306  │
-                  └──────┬───────┘
-                         │
-                  ┌──────▼───────┐
-                  │   Adminer    │
-                  │  Port: 8081  │
-                  └──────────────┘
-
-  Fitxategi-trukea:
-    ./partekatutako_datuak/artikuluak.xml  ← Java idatzi, Web irakurri
-    ./artikulu_irudiak/                    ← Java + Web partekatzen dute
-    ./partekatutako_datuak/store.dat       ← Offline cache
+### Windows
+Exekutatu `Iniciar.bat` edo `start-windows.bat`, edo terminaletik:
+```powershell
+docker compose up -d --build
 ```
 
-| Zerbitzua | Irudia | Portua | Funtzioa |
-|-----------|--------|--------|----------|
-| `db` | mariadb:11 | 3306 | Datu-base nagusia |
-| `java-app` | (eraikia) | 6080 (noVNC) | JavaFX back-office |
-| `web` | nginx:alpine | 8000 | Web atari publikoa |
-| `adminer` | adminer:latest | 8081 | BD-aren web UI |
-
-### JavaFX MVC patroia
-
-```
-src/main/java/
-├── app/          → Launcher (fat JAR sarrera), Main (JavaFX Application)
-├── controller/   → FXML kontrolatzaileak (MVC: C)
-├── model/        → Eredu-klaseak — Hartzailea (abstraktoa), Jabea, Erakundea,
-│                   Artikulua, Langilea, Administratzailea, Erreklamazioa…
-├── dao/          → Datu-basera sarbidea (CRUD)
-├── utils/        → DBKonexioa, AppConfig, BiltegiLokala, LogKudeatzailea,
-│                   XMLExportazioa, XMLInportazioa, InsertLogailea, UIKudeatzailea
-└── view/         → FXML leihoak + style.css (MVC: V)
-```
-
----
-
-## Aurretiko eskakizunak
-
-| Sistema | Eskakizuna |
-|---------|------------|
-| **Linux** | `docker` + `docker compose` |
-| **Windows** | [Docker Desktop](https://www.docker.com/products/docker-desktop/) |
-
----
-
-## Abiaraztea Linux-en
-
+### Linux
 ```bash
-# Lehen aldiz — baimenak eman
-chmod +x start-linux.sh stop-linux.sh
-
-# Abiarazi (Docker behar da)
-./start-linux.sh
-
-# JavaFX aplikazioa nabigatzailean (noVNC)
-# http://localhost:6080/vnc.html?autoconnect=1&resize=scale
-
-# Web ataria
-# http://localhost:8000
-
-# Geldiarazi
-./stop-linux.sh
-```
-
----
-
-## Abiaraztea Windows-en
-
-1. **Docker Desktop** ireki eta prest egon arte itxaron
-2. `start-windows.bat` exekutatu (bi klik)
-3. Nabigatzailean ireki:
-   - JavaFX: **http://localhost:6080/vnc.html?autoconnect=1&resize=scale**
-   - Web: **http://localhost:8000**
-
-> VcXsrv edo X server beharrik gabe — JavaFX nabigatzailean (noVNC) irekitzen da.
-
----
-
-## JavaFX aplikazioa natiboa sortu
-
-Docker gabe exekutatzeko, binario natiboa sortu daiteke.  
-**DB konexioa:** `localhost:3306` behar da (Docker martxan egon behar da).
-
-### Linux — binario natiboa (JVM bundled)
-
-```bash
-cd java-app
-mvn package
-
-# App-image sortu
-JAVAFX=$(find ~/.m2/repository/org/openjfx -name "*linux*.jar" ! -name "*sources*" | tr '\n' ':' | sed 's/:$//')
-jpackage \
-  --input target \
-  --main-jar galdutakoak-1.0-SNAPSHOT.jar \
-  --main-class app.Launcher \
-  --module-path "$JAVAFX" \
-  --add-modules javafx.controls,javafx.fxml \
-  --name galdutakoak \
-  --type app-image \
-  --dest target
-
-# Exekutatu
-target/galdutakoak/bin/galdutakoak
-```
-
-### Windows — .exe instalatzailea
-
-Windows makinan Java 21 JDK eta Maven instalatuta egon behar dira.  
-`build-windows.bat` fitxategia exekutatu (bi klik):
-
-```
-java-app/build-windows.bat
-```
-
-`target\Galdutakoak-1.0.exe` sortuko da — JVM barne darama, ez du Java instalatuta behar.
-
-### .exe zuzenean exekutatu (Windows — Docker gabe)
-
-`java-app/target/Galdutakoak-1.0.exe` fitxategia dagoenean, bi klik eginda exekutatu daiteke — ez du Java ez Docker beharrik. DB konexioa `localhost:3306`-ra saiatu egingo da; ez badago, offline moduan abiarazten da automatikoki.
-
-```
-target\Galdutakoak-1.0.exe
-```
-
-> `.exe` ez badago: `build-windows.bat` exekutatu lehenik (Java 21 JDK + Maven behar ditu).
-
-### JAR soilik (Java instalatuta behar du)
-
-```bash
-# Linux / Windows (Java 21 JDK behar du)
-java -jar target/galdutakoak-1.0-SNAPSHOT.jar
-```
-
----
-
-## Sarbideak eta kredentzialak
-
-| Zerbitzua | URL | Erabiltzailea | Pasahitza |
-|-----------|-----|------------------|-----------|
-| Web ataria | http://localhost:8000 | — | — |
-| Adminer | http://localhost:8081 | `admin` | `admin123` |
-| DB zuzena | localhost:3306 | `admin` | `admin123` |
-
-**Adminer konfigurazioa:**
-- Sistema: `MySQL`
-- Zerbitzaria: `db`
-- Datu-basea: `erronka_galduak`
-
-### JavaFX aplikazioko erabiltzaileak
-
-Hasierako pasahitza guztientzat: **`1234`**
-
-| Izena | Erabiltzailea | Rola |
-|-------|--------------|------|
-| Miren Agirre | `admin` | Administratzailea |
-| Jon Zabala | `langile1` | Langilea |
-| Ander Txurru | `ikusle1` | Ikuslea (irakurketa soilik) |
-
----
-
-## Erabilera arrunta
-
-### Edukiontzien egoera
-```bash
-docker compose ps
-```
-
-### Logak jarraitu
-```bash
-docker compose logs -f          # Denak
-docker compose logs -f java-app # JavaFX soilik
-docker compose logs -f db       # DB soilik
-```
-
-### JavaFX log fitxategia (tokian)
-```bash
-# Linux
-tail -f logs/app-0.log
-grep "SEVERE\|WARNING" logs/app-0.log
-
-# Windows
-# proiektua_karpeta\logs\app-0.log
-```
-
-### INSERT log fitxategia
-```bash
-cat partekatutako_datuak/insert_log.txt
-```
-
-### Zerbitzu bat berreraiki (kodea aldatu ondoren)
-```bash
-docker compose up --build java-app
-```
-
-### Datu-basearen backup manuala
-```bash
-docker exec erronka_db mariadb-dump \
-  -uadmin -padmin123 erronka_galduak \
-  > backup_$(date +%Y%m%d).sql
-```
-
-### Backup bat kargatu
-```bash
-docker exec -i erronka_db mariadb \
-  -uadmin -padmin123 erronka_galduak \
-  < backup_20260421.sql
-```
-
-### Datu-basea hutsetik berrabiarazi
-```bash
-docker compose down -v   # KONTUZ: datuak ezabatzen dira
 ./start-linux.sh
 ```
 
+### Sarbideak
+| Zerbitzua | URL | Oharrak |
+|---|---|---|
+| **Back-office (Laravel PWA)** | http://localhost:8080 | Hasierako erabiltzaileak (pasahitza `1234`): `admin`, `langile1`, `ikusle1` |
+| **Atari herritarra** | http://localhost:8000 | Katalogo publikoa (`artikuluak.xml`-tik elikatua) |
+| **Adminer (BD)** | http://localhost:8081 | Server: `db` · User: `admin` · Pass: `admin123` · DB: `erronka_galduak` |
+
 ---
 
-## Datu-basea
+## Testak eta egiaztapenak
 
-### Hasieratze-fitxategiak
+PHPUnit suite osoa isolatutako `erronka_galduak_test` MariaDB datu-basearen aurka exekutatzen da (trigger eta prozedura errealekin, ekoizpeneko BD ukitu gabe):
 
-`db/init/` karpetako fitxategiak automatikoki exekutatzen dira edukiontzia **lehen aldiz** abiaraztean:
+```powershell
+docker compose exec laravel-app php artisan test
+```
 
-| Fitxategia | Edukia |
-|------------|--------|
-| `01-schema.sql` | Taula guztiak sortu |
-| `02-roles.sql` | Rolak eta DB erabiltzaileak |
-| `03-seed.sql` | Hasierako datuak |
-| `04-trigger.sql` | 5 trigger (BEFORE/AFTER INSERT/UPDATE) |
-| `05-procedures.sql` | Gordetako prozedurak |
-
-### Taula nagusiak
-
-| Taula | Deskripzioa |
-|-------|-------------|
-| `ROLA` | Erabiltzaile-rolak |
-| `LANGILEA` | Udaleko langileak |
-| `KATEGORIA` | Objektuen sailkapena |
-| `KOKALEKUA` | Biltegiko kokapenak (BHA barne) |
-| `HARTZAILEA` | Jabea/erakundearen entitate nagusia |
-| `JABEA` | Pertsona fisikoa (HARTZAILEA azpiklase) |
-| `ERAKUNDEA` | Erakunde juridikoa (HARTZAILEA azpiklase) |
-| `AURKITZAILEA` | Objektua aurkitu zuen pertsona |
-| `ARTIKULUA` | Galdutako objektua |
-| `ERREKLAMAZIOA` | Herritarren erreklamazioak |
-| `EMANALDIA` | Objektuaren entrega jabearentzat |
-| `MUGIMENDUA` | Audit trail (ekintza guztiak) |
-| `JAKINARAZPENA` | Abisuak |
-
-### DB rolak
-
-| DB Rola | Eskumenak |
-|---------|-----------|
-| `admin_rola` | Guztia |
-| `langile_rola` | CRUD osoa (LANGILEA/ROLA irakurketa soilik) |
-| `ikusle_rola` | Artikuluak erregistratu soilik |
+Iraungitako artikuluen eguneraketa eta XML esportazioa eskuz exekutatzeko:
+```powershell
+docker compose exec laravel-app php artisan galdutakoak:eguneratu-iraungituak
+```
 
 ---
 
 ## Karpeta-egitura
 
+```text
+.
+├── db/init/                 # MariaDB 11 eskema, rolak, seed, triggerrak eta prozedurak
+├── docker/                  # Nginx (:8080) eta PHP 8.3-FPM konfigurazioa
+├── frontend/                # Atari herritarra (:8000) + XSD/DTD/XSLT/XPath/XQuery
+├── laravel-app/             # Laravel 12 aplikazioa (Models, Services, Controllers, Blade, CSS piramidala, PWA, Tests)
+├── partekatutako_datuak/    # artikuluak.xml, SQL babes-kopiak eta sinadurak/
+├── artikulu_irudiak/        # Artikuluen argazkiak
+├── dokumentazioa/           # Proiektuaren dokumentazio osagarria
+├── gestion/ & web/          # Windows lasterbideak (.url)
+└── docker-compose.yml       # Stack osoaren orkestrazioa
 ```
-erronka-bermeo/
-│
-├──  db/
-│   └── init/
-│       ├── 01-schema.sql          ← Taula guztiak
-│       ├── 02-roles.sql           ← Rolak eta DB erabiltzaileak
-│       ├── 03-seed.sql            ← Hasierako datuak
-│       ├── 04-trigger.sql         ← Triggerrak (5 trigger BEFORE/AFTER)
-│       └── 05-procedures.sql      ← Gordetako prozedurak
-│
-├──  java-app/
-│   ├── Dockerfile
-│   ├── pom.xml
-│   ├── build-windows.bat          ← Windows .exe sortzeko scripta
-│   └── src/main/java/
-│       ├── app/                   ← Launcher, Main
-│       ├── controller/            ← MVC kontrolatzaileak (23 klase)
-│       ├── dao/                   ← CRUD (ArtikuluaDAO, LangileaDAO…)
-│       ├── model/                 ← Eredu-klaseak (Hartzailea abstraktoa)
-│       ├── utils/                 ← Laguntzaileak (DB, XML, Log, Offline)
-│       └── view/                  ← FXML + style.css (23 pantaila)
-│
-├──  frontend/
-│   ├── index.html                 ← Orri nagusia (responsive, Bootstrap)
-│   ├── css/style.css
-│   ├── js/
-│   ├── html/
-│   ├── xml/                       ← XML + XSD + DTD
-│   ├── xslt/                      ← XSLT eraldaketak
-│   ├── xpath/                     ← XPath kontsultak
-│   └── xquery/                    ← XQuery kontsultak
-│
-├──  dokumentazioa/
-│   ├── GarapenIngurunea/          ← Klase, erabilera-kasu, sekuentzi diagramak
-│   ├── DatuBaseak/                ← E-R eta diseinu logikoa
-│   ├── Programazioa/              ← Mockup-a, eskuliburua
-│   ├── MarkaLengoaia/             ← Web mockup-a, eskuliburua
-│   ├── Digitalizazioa/            ← Dashboard, datuen bizi-zikloa
-│   └── Jasangarritasuna/          ← Auditoretza txostena
-│
-├──  partekatutako_datuak/       ← artikuluak.xml + insert_log.txt
-├──  artikulu_irudiak/           ← Objektuen argazkiak
-├──  logs/                       ← JavaFX log fitxategiak
-│
-├── .env                           ← DB kredentzialak
-├── docker-compose.yml
-├── start-linux.sh / stop-linux.sh
-└── start-windows.bat / stop-windows.bat
-```
-
----
-
-## Errubrika-mapa
-
-| Modulua | Irizpidea | Kokalekua |
-|---------|-----------|-----------|
-| **GARAPEN_INGURUNEA** | GitHub + commit historia | Repo osoa |
-| | ≥4 test unitario mota | `java-app/src/test/` |
-| | Saio-logak + errore-logak | `java-app/src/main/java/utils/LogKudeatzailea.java` |
-| | Properties fitxategia | `java-app/src/main/resources/application.properties` |
-| | Javadoc (@author) | `java-app/src/main/java/**` |
-| | Klase-diagrama | `dokumentazioa/GarapenIngurunea/` |
-| | Erabilera-kasuen diagrama | `dokumentazioa/GarapenIngurunea/` |
-| | Sekuentzi-diagrama | `dokumentazioa/GarapenIngurunea/` |
-| **DATU_BASEAK** | Diseinu fisikoa (SQL) | `db/init/01-schema.sql` |
-| | SELECT/INSERT/UPDATE/DELETE | `db/init/01-schema.sql` |
-| | Triggerrak (5 trigger BEFORE/AFTER) | `db/init/04-trigger.sql` |
-| | Gordetako prozedura | `db/init/05-procedures.sql` |
-| | Diseinu kontzeptuala | `dokumentazioa/DatuBaseak/diseinu_kontzeptuala/` |
-| | Diseinu logikoa | `dokumentazioa/DatuBaseak/diseinu_logikoa/` |
-| | 3 rol + erabiltzaileak | `db/init/02-roles.sql` |
-| | Urruneko atzigarritasuna | `docker-compose.yml` |
-| **PROGRAMAZIOA** | DB konexioa + CRUD (≥3 taula) | `java-app/src/main/java/dao/` |
-| | MVC patroia | `controller/ + model/ + view/` |
-| | Klase abstraktoa | `model/Hartzailea.java` |
-| | Herentzia + override + metodo ez-toString | `model/Jabea.java`, `model/Erakundea.java` |
-| | Salbuespen pertsonalizatua | `utils/XMLExportazioa.java` (XMLPatroiException) |
-| | ArrayList + datu-egitura dinamikoak | `controller/KategoriakController.java` eta beste |
-| | INSERT emaitzak fitxategira | `utils/InsertLogailea.java` → `insert_log.txt` |
-| | Segurtasun-kopia (offline) | `utils/BiltegiLokala.java` |
-| | Bi erabiltzaile-modu | `utils/Sesio.java` (admin / langile) |
-| | XML kudeaketa + regex balidazioa | `utils/XMLExportazioa.java`, `utils/XMLInportazioa.java` |
-| | MVC mezuak (OK/EZ OK) | `utils/UIKudeatzailea.java` (toast sistema) |
-| | Mockup-a | `dokumentazioa/Programazioa/` |
-| | Eskuliburua | `dokumentazioa/Programazioa/` |
-| **MARKA_LENGOAIA** | HTML + CSS + JS responsive | `frontend/` |
-| | Bootstrap osagaiak | `frontend/index.html` |
-| | XML + XSD + DTD | `frontend/xml/` |
-| | XSLT (XML → XHTML) | `frontend/xslt/` |
-| | XPath kontsultak | `frontend/xpath/` |
-| | XQuery kontsultak | `frontend/xquery/` |
-| | Web mockup mugikorra | `dokumentazioa/MarkaLengoaia/` |
-| | Eskuliburua | `dokumentazioa/MarkaLengoaia/` |
-| **DIGITALIZAZIOA** | Dockerizazioa (≥3 edukiontzi) | `docker-compose.yml` |
-| | Dashboard | `dokumentazioa/Digitalizazioa/` |
-| | Datuen bizi-zikloaren analisia | `dokumentazioa/Digitalizazioa/` |
-| | Teknologia proposamena | `dokumentazioa/Digitalizazioa/` |
-| **JASANGARRITASUNA** | Ekodiseinu web | `frontend/` |
-| | Auditoretza txostena | `dokumentazioa/Jasangarritasuna/` |
-| | Kodearen mantentze-erraztasuna | `dokumentazioa/Jasangarritasuna/` |
-
----
-
-## Arazoen ebazpena
-
-### `port is already allocated`
-```bash
-# Linux — zer darabil portua
-sudo lsof -i :3306
-# Windows
-netstat -ano | findstr :3306
-```
-Geldiarazi tokiko MariaDB-a edo aldatu portua `docker-compose.yml`-an (`"3307:3306"`).
-
-### Datu-basea ez da abiarazten
-```bash
-docker compose logs db
-# `db_data` volume-an datu zaharrak badaude:
-docker compose down -v && ./start-linux.sh
-```
-
-### JavaFX ezin da konektatu DB-ra
-```bash
-docker exec erronka_desktop env | grep DB_URL
-docker exec erronka_desktop ping -c 2 db
-```
-
-### Linux: `cannot open display`
-```bash
-echo $DISPLAY   # :0 edo :1 ikusi beharko zenuke
-xhost +local:docker
-```
-
-### Windows: JavaFX ez da agertzen noVNC-n
-1. Itxaron 20 segundo edukiontziak abiarazi ondoren
-2. URL zuzena: `http://localhost:6080/vnc.html?autoconnect=1&resize=scale`
-3. `docker compose restart java-app`
-
-### Offline modua aktibatu denean
-DB konexiorik ez badago, aplikazioa automatikoki offline moduan abiarazten da `partekatutako_datuak/store.dat` fitxategiarekin. Backup egiteko funtzioa ez dago erabilgarri offline moduan.
-
----
-
-## Egileak
-
-**Erronka taldea** · 1. DAW · 2026
-
-- Yeray Garrido Parra
-- Eder Martin
-
-**Bezeroa:** Bermeoko Udala · CIFP Zornotza LHII
-
----
-
-*Hezkuntza-proiektua © 2026 · CIFP Zornotza LHII*

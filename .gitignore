@@ -1,57 +1,34 @@
-# Maven
-target/
-dependency-reduced-pom.xml
-java-app/dependency-reduced-pom.xml
-*.class
-
-# Eclipse
-.classpath
-.project
-.settings/
-bin/
-
-# IntelliJ
+# IDE / Editor
 .idea/
-*.iml
-
-# VSCode
 .vscode/
 
 # OS
 .DS_Store
 Thumbs.db
+*.lnk
 
 # Environment variables
 .env
+laravel-app/.env
 
-# Docker volumes locales
+# Docker volumes eta datu dinamikoak
 db_data/
 artikulu_irudiak/*
 partekatutako_datuak/*.xml
 partekatutako_datuak/*.sql
 partekatutako_datuak/store.dat
-# Logs
+partekatutako_datuak/sinadurak/*
+!partekatutako_datuak/sinadurak/.gitkeep
+
+# Logs eta backups
 *.log
 logs/
-
-# Backups
 *.sql.bak
 copia_*.sql
-
-# Ejecutable Windows
-gestion/Galdutakoak/
-*.lnk
-gestion/Galdutakoak/
-*.lnk
-java-app/installer/*
-java-app/installer/artikulu_irudiak
-java-app/installer/Galdutakoak
-java-app/installer/partekatutako_datuak
 
 # Laravel
 laravel-app/vendor/
 laravel-app/node_modules/
-laravel-app/.env
 laravel-app/.phpunit.result.cache
 laravel-app/storage/*.key
 laravel-app/storage/framework/cache/data/*
@@ -60,5 +37,3 @@ laravel-app/storage/framework/views/*
 laravel-app/storage/logs/*.log
 laravel-app/bootstrap/cache/*.php
 !laravel-app/bootstrap/cache/.gitignore
-partekatutako_datuak/sinadurak/*
-!partekatutako_datuak/sinadurak/.gitkeep

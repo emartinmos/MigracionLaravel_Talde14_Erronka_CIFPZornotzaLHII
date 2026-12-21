@@ -1,12 +1,12 @@
 @echo off
 REM =============================================
-REM  ERRONKA - Windows 11 abiarazlea
+REM  ERRONKA - Windows 11 abiarazlea (Laravel 12)
 REM =============================================
 setlocal
 
 echo.
 echo ==========================================
-echo   ERRONKA - Bermeoko Udala
+echo   ERRONKA - Bermeoko Udala (Laravel PWA)
 echo ==========================================
 echo.
 
@@ -37,17 +37,15 @@ echo.
 echo ==========================================
 echo   PRESTATUTA!
 echo.
-echo   Web portala:    http://localhost:8000
-echo   Adminer (BD):   http://localhost:8081
-echo                   Server:  db
-echo                   User:    admin
-echo                   Pass:    admin123
-echo                   DB:      erronka_galduak
+echo   Back-office (PWA): http://localhost:8080
+echo   Web portala:       http://localhost:8000
+echo   Adminer (BD):      http://localhost:8081
+echo                      Server:  db
+echo                      User:    admin
+echo                      Pass:    admin123
+echo                      DB:      erronka_galduak
 echo.
-echo   JavaFX app:     http://localhost:6080/vnc.html?autoconnect=1^&resize=scale
-echo                   (nabigatzailean ireki, 10-15s itxaron)
-echo.
-echo   Geldiarazteko:  stop-windows.bat
+echo   Geldiarazteko:     stop-windows.bat
 echo ==========================================
 echo.
 pause

@@ -8,7 +8,7 @@ cd /d "%ROOT_DIR%"
 
 echo.
 echo ====================================================
-echo   BERMEOKO UDALA - INICIAR
+echo   BERMEOKO UDALA - GALDUTAKOAK (LARAVEL 12 + PWA)
 echo ====================================================
 echo.
 
@@ -23,8 +23,8 @@ if errorlevel 1 (
     exit /b 1
 )
 
-echo [2/3] Arrancando base de datos, web y Adminer...
-docker compose up -d db web adminer
+echo [2/3] Arrancando MariaDB, Laravel Back-office, Portal Web y Adminer...
+docker compose up -d --build
 if errorlevel 1 (
     echo.
     echo  [ERROR] Error al arrancar los contenedores Docker.
@@ -56,11 +56,11 @@ echo.
 echo ====================================================
 echo   TODO LISTO!
 echo.
-echo   Siguiente paso:
-echo     - Aplicacion:     Galdutakoak.lnk
-echo     - Web publica:    Web Bermeo.url  (http://localhost:8000)
-echo     - Adminer (BD):   http://localhost:8081
-echo                       Server: db ^| User: admin ^| Pass: admin123 ^| DB: erronka_galduak
+echo   Accesos:
+echo     - Back-office (Laravel PWA): http://localhost:8080
+echo     - Portal ciudadano:          http://localhost:8000
+echo     - Adminer (BD):              http://localhost:8081
+echo                                  Server: db ^| User: admin ^| Pass: admin123 ^| DB: erronka_galduak
 echo.
 echo   Usuarios de la app (password: 1234):
 echo     - admin    (Administratzailea)
