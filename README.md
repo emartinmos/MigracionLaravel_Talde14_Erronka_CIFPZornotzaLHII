@@ -30,7 +30,7 @@ Bermeoko Udaleko objektu galduen back-office aplikazioaren **PHP / Laravel 12** 
 Eskakizun bakarra **Docker Desktop** (Windows) edo **Docker + Docker Compose** (Linux) martxan izatea da.
 
 ### Windows
-Exekutatu `Iniciar.bat` edo `start-windows.bat`, edo terminaletik:
+Exekutatu `start-windows.bat`, edo terminaletik:
 ```powershell
 docker compose up -d --build
 ```
@@ -69,12 +69,11 @@ docker compose exec laravel-app php artisan galdutakoak:eguneratu-iraungituak
 ```text
 .
 ├── db/init/                 # MariaDB 11 eskema, rolak, seed, triggerrak eta prozedurak
-├── docker/                  # Nginx (:8080) eta PHP 8.3-FPM konfigurazioa
-├── frontend/                # Atari herritarra (:8000) + XSD/DTD/XSLT/XPath/XQuery
+├── deploy/                  # Ekoizpeneko instalatzailea (Docker / LEMP) eta sarbide-gidak
+├── docker/                  # Nginx (:8080 / :8000) eta PHP 8.3-FPM konfigurazioa
+├── frontend/                # Atari herritarra (:8000) + XSD/DTD eskemak
 ├── laravel-app/             # Laravel 12 aplikazioa (Models, Services, Controllers, Blade, CSS piramidala, PWA, Tests)
 ├── partekatutako_datuak/    # artikuluak.xml, SQL babes-kopiak eta sinadurak/
 ├── artikulu_irudiak/        # Artikuluen argazkiak
-├── dokumentazioa/           # Proiektuaren dokumentazio osagarria
-├── gestion/ & web/          # Windows lasterbideak (.url)
-└── docker-compose.yml       # Stack osoaren orkestrazioa
+└── docker-compose*.yml      # Stack osoaren orkestrazioa (garapena eta ekoizpena)
 ```

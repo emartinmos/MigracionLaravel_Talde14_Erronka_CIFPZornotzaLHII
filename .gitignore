@@ -16,6 +16,8 @@ db_data/
 artikulu_irudiak/*
 partekatutako_datuak/*.xml
 partekatutako_datuak/*.sql
+partekatutako_datuak/azken_kopia.txt
+partekatutako_datuak/insert_log.txt
 partekatutako_datuak/store.dat
 partekatutako_datuak/sinadurak/*
 !partekatutako_datuak/sinadurak/.gitkeep
