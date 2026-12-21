@@ -1,0 +1,43 @@
+# Override de produccion:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+# - Cierra puertos a 127.0.0.1 (solo accesibles detras de Nginx HTTPS del host)
+# - Usa credenciales fuertes desde .env
+# - Desactiva Adminer en produccion (salvo --profile debug)
+services:
+  db:
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
+      MARIADB_DATABASE: ${DB_DATABASE:-erronka_galduak}
+      MARIADB_USER: ${DB_USERNAME:-admin}
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+    ports: !override
+      - "127.0.0.1:3306:3306"
+
+  laravel-app:
+    environment:
+      - APP_ENV=production
+      - APP_DEBUG=false
+      - DB_CONNECTION=mariadb
+      - DB_HOST=db
+      - DB_PORT=3306
+      - DB_DATABASE=${DB_DATABASE:-erronka_galduak}
+      - DB_USERNAME=${DB_USERNAME:-admin}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - SHARED_DATA_PATH=/var/www/shared/partekatutako_datuak
+      - ITEM_IMAGES_PATH=/var/www/shared/artikulu_irudiak
+      - SHARED_LOGS_PATH=/var/www/shared/logs
+      - XSD_SCHEMA_PATH=/var/www/shared/xsd/artikuluak.xsd
+
+  laravel-web:
+    ports: !override
+      - "127.0.0.1:8080:80"
+
+  web:
+    ports: !override
+      - "127.0.0.1:8000:80"
+
+  adminer:
+    profiles:
+      - debug
+    ports: !override
+      - "127.0.0.1:8081:8080"

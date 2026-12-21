@@ -71,7 +71,7 @@ services:
     depends_on:
       - laravel-app
 
-  # 4. ATARI HERRITARRA (Portal ciudadano estatico — intacto en :8000)
+  # 4. ATARI HERRITARRA (Portal ciudadano estatico — intacto en :8000, sinadurak/backups bloqueados)
   web:
     image: nginx:alpine
     container_name: erronka_web
@@ -79,7 +79,8 @@ services:
     ports:
       - "8000:80"
     volumes:
-      - ./frontend:/usr/share/nginx/html
+      - ./frontend:/usr/share/nginx/html:ro
+      - ./docker/nginx/portal.conf:/etc/nginx/conf.d/default.conf:ro
       - ./partekatutako_datuak:/usr/share/nginx/html/datuak:ro
       - ./artikulu_irudiak:/usr/share/nginx/html/irudiak:ro
     networks:
