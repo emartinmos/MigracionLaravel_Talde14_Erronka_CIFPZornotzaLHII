@@ -92,4 +92,37 @@ class ArtikuluaFlowTest extends TestCase
         $this->expectException(QueryException::class);
         Artikulua::where('id_artikulua', 'G-007-26')->update(['egoera' => 'aurkitua']);
     }
+
+    public function test_article_code_never_repeats_after_deletion_and_inventory_orders_by_code(): void
+    {
+        $this->actingAsRole('langile1');
+
+        $basePayload = [
+            'id_kategoria' => 1,
+            'a_deskribapena' => 'Proba deskribapena',
+            'sarrera_data' => '2099-01-15',
+            'aurk_izena' => 'Proba',
+            'aurk_abizena' => 'Erabiltzailea',
+        ];
+
+        $this->post('/erregistroa', array_merge($basePayload, ['a_izena' => 'Proba A']))->assertRedirect('/erregistroa');
+        $this->post('/erregistroa', array_merge($basePayload, ['a_izena' => 'Proba B']))->assertRedirect('/erregistroa');
+
+        $this->assertDatabaseHas('ARTIKULUA', ['id_artikulua' => 'G-001-99']);
+        $this->assertDatabaseHas('ARTIKULUA', ['id_artikulua' => 'G-002-99']);
+
+        $this->delete('/inbentarioa/G-001-99')->assertRedirect('/inbentarioa');
+        $this->assertDatabaseMissing('ARTIKULUA', ['id_artikulua' => 'G-001-99']);
+
+        // Ezabatu ondoren hurrengo kodea G-003-99 izan behar da (ez G-002-99)
+        $this->post('/erregistroa', array_merge($basePayload, ['a_izena' => 'Proba C']))->assertRedirect('/erregistroa');
+        $this->assertDatabaseHas('ARTIKULUA', ['id_artikulua' => 'G-003-99']);
+
+        // Inbentarioak kodearen arabera goranzko ordenan (ORDER BY id_artikulua) itzuli behar du
+        $res = $this->get('/inbentarioa')->assertOk();
+        $ids = collect($res->viewData('artikuluak'))->pluck('id_artikulua')->all();
+        $sorted = $ids;
+        sort($sorted, SORT_STRING);
+        $this->assertSame($sorted, $ids);
+    }
 }

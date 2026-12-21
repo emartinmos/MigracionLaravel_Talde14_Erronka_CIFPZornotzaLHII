@@ -24,8 +24,7 @@ class InbentarioaController extends Controller
     public function index(): View
     {
         $artikuluak = Artikulua::with(['kategoria', 'kokalekua', 'aurkitzailea'])
-            ->orderByDesc('sarrera_data')
-            ->orderByDesc('id_artikulua')
+            ->orderBy('id_artikulua')
             ->get();
 
         $kategoriak = Kategoria::orderBy('izena')->get();

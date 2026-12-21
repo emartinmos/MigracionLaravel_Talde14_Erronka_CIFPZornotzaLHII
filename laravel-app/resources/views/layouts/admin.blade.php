@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#3457D5">
+    <meta name="theme-color" content="#00365A">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Administrazioa · '.__('app.app_title'))</title>
     <link rel="manifest" href="/manifest.json">

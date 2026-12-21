@@ -6,7 +6,7 @@ section[data-orria="emanaldia"] > form[data-inprimakia] > fieldset > dl[data-aur
 	margin: 0;
 	padding: 0.9rem 1rem;
 	background-color: var(--primary-soft);
-	border: 1px solid rgba(52, 87, 213, 0.2);
+	border: 1px solid rgba(0, 54, 90, 0.2);
 	border-radius: var(--radius-sm);
 	display: grid;
 	grid-template-columns: repeat(4, minmax(0, 1fr));

@@ -47,6 +47,9 @@ class AuthAndRolesTest extends TestCase
         $this->get('/emanaldia')->assertForbidden();
         $this->get('/galdu-dabenak')->assertForbidden();
         $this->get('/inbentarioa/G-001-26/editatu')->assertForbidden();
+        $this->delete('/inbentarioa/G-001-26')->assertForbidden();
+        $this->post('/inbentarioa/xml/export')->assertForbidden();
+        $this->post('/inbentarioa/xml/import')->assertForbidden();
         $this->get('/admin')->assertForbidden();
 
         // 2. Langilea: operatibo osoa, baina admin debekatuta
@@ -68,5 +71,11 @@ class AuthAndRolesTest extends TestCase
         $this->get('/admin/kokalekuak')->assertOk();
         $this->get('/admin/auditoria')->assertOk();
         $this->get('/admin/iraungitakoak')->assertOk();
+
+        // Administratzaileak ezin du bere burua ezabatu
+        $this->delete('/admin/langileak/1')
+            ->assertRedirect('/admin/langileak')
+            ->assertSessionHas('toast_errorea', 'Ezin duzu zeure burua ezabatu.');
+        $this->assertDatabaseHas('LANGILEA', ['id_langile' => 1]);
     }
 }

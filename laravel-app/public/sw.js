@@ -1,10 +1,11 @@
-const STATIC_CACHE = 'galdutakoak-static-v5';
-const PAGES_CACHE = 'galdutakoak-pages-v5';
+const STATIC_CACHE = 'galdutakoak-static-v6';
+const PAGES_CACHE = 'galdutakoak-pages-v6';
 
 const PRECACHE_ASSETS = [
     '/offline.html',
     '/manifest.json',
     '/img/bermeoko_udala_logotipoa.jpeg',
+    '/img/bermeoko_udala_logotipoa_zuria.png',
     '/icons/icon-192.png',
     '/icons/icon-512.png',
     '/css/variables.css',

@@ -1,10 +1,19 @@
 /* =========================================================================
  * VARIABLES ETA OINARRIZKO RESET-A — BERMEOKO UDALA (GALDUTAKOAK)
+ *
+ * Bermeoko urdina (udalaren logotipoko kolorea):
+ *   #00365A  urdin nagusia (botoiak, panelak, fokua)
+ *   #002640  urdin iluna (hover)
+ *   #1D5C8A  urdin ertaina (hautatutako ilara / azentua)
+ *   #E3EDF5  urdin argia (menu aktiboa, etiketak)
+ *   #F0F5FA  urdin oso argia (ilararen hover)
  * ========================================================================= */
 :root {
-	--primary: #3457D5;
-	--primary-hover: #2744B0;
-	--primary-soft: #EEF2FF;
+	--primary: #00365A;
+	--primary-hover: #002640;
+	--primary-mid: #1D5C8A;
+	--primary-soft: #E3EDF5;
+	--primary-tint: #F0F5FA;
 	--bg-app: #F4F6F9;
 	--surface: #FFFFFF;
 	--surface-alt: #F9FAFB;

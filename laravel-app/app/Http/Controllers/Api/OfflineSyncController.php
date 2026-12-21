@@ -37,8 +37,7 @@ class OfflineSyncController extends Controller
         $user->loadMissing('rola');
 
         $artikuluak = Artikulua::with(['kategoria', 'kokalekua'])
-            ->orderByDesc('sarrera_data')
-            ->orderByDesc('id_artikulua')
+            ->orderBy('id_artikulua')
             ->get();
 
         $biltegikoak = $artikuluak->where('egoera', EgoeraArtikulua::AURKITUA)->values();

@@ -5,7 +5,7 @@
 @section('content')
 <main x-data="{ showForgot: false }">
     <aside>
-        <img src="/img/bermeoko_udala_logotipoa.jpeg" alt="Bermeoko Udala">
+        <img src="/img/bermeoko_udala_logotipoa_zuria.png" alt="Bermeoko Udala">
         <h1>Bermeoko Udala</h1>
         <p>{{ __('app.app_subtitle') }}</p>
         <small>v2.0 Laravel · &copy; {{ date('Y') }}</small>

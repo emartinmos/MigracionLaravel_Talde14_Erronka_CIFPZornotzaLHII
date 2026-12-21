@@ -199,7 +199,7 @@ div[data-taula] {
 		}
 
 		div[data-taula] > table > tbody > tr:hover {
-			background-color: #F8FAFF;
+			background-color: var(--primary-tint);
 		}
 
 			div[data-taula] > table > tbody > tr > td {
@@ -351,7 +351,7 @@ form[data-inprimakia] {
 			form[data-inprimakia] > fieldset > label > textarea:focus {
 				outline: none;
 				border-color: var(--primary);
-				box-shadow: 0 0 0 3px rgba(52, 87, 213, 0.14);
+				box-shadow: 0 0 0 3px rgba(0, 54, 90, 0.14);
 			}
 
 			form[data-inprimakia] > fieldset > label > textarea {

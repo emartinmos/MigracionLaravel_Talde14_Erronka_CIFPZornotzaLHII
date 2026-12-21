@@ -91,7 +91,7 @@ body[data-diseinua="app"] {
 				background-color: var(--primary-soft);
 				color: var(--primary);
 				font-weight: 700;
-				border-color: rgba(52, 87, 213, 0.2);
+				border-color: rgba(0, 54, 90, 0.2);
 			}
 
 			body[data-diseinua="app"] > aside > nav > hr {
@@ -119,7 +119,7 @@ body[data-diseinua="app"] {
 				color: var(--primary);
 				font-size: 0.84rem;
 				font-weight: 700;
-				border: 1px solid rgba(52, 87, 213, 0.25);
+				border: 1px solid rgba(0, 54, 90, 0.25);
 			}
 
 			body[data-diseinua="app"] > aside > footer > a:hover {
